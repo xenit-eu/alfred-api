@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Search</shortname>
+    <description>Runs a search query and returns the matching node references, facets and total count</description>
+    <url>/apix/v1/search</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction>required</transaction>
+</webscript>
