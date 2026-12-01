@@ -8,7 +8,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+import org.alfresco.repo.node.archive.NodeArchiveService;
 import org.alfresco.repo.security.authentication.AuthenticationUtil;
+import org.alfresco.service.cmr.repository.NodeRef;
 import org.alfresco.service.cmr.site.SiteService;
 import org.alfresco.service.cmr.site.SiteVisibility;
 import org.apache.http.HttpResponse;
@@ -23,29 +26,29 @@ import org.junit.Test;
  */
 public class SitesTest extends RestV1BaseTest {
 
-    private static final String SITE_SHORT_NAME = "alfred-api-sites-test";
-
     private SiteService siteService;
+    // Unique per test: a deleted site goes to the trashcan, where it keeps its short name reserved.
+    private String siteShortName;
+    private NodeRef siteRef;
 
     @Before
     public void setup() {
         AuthenticationUtil.setAdminUserAsFullyAuthenticatedUser();
         siteService = serviceRegistry.getSiteService();
-        transactionHelper.doInTransaction(() -> {
-            if (siteService.getSite(SITE_SHORT_NAME) == null) {
-                siteService.createSite("site-dashboard", SITE_SHORT_NAME, "Alfred API sites test", "",
-                        SiteVisibility.PUBLIC);
-            }
-            return null;
-        }, false, true);
+        siteShortName = "alfred-api-sites-test-" + UUID.randomUUID();
+        siteRef = transactionHelper.doInTransaction(() -> siteService.createSite("site-dashboard", siteShortName,
+                "Alfred API sites test", "", SiteVisibility.PUBLIC).getNodeRef(), false, true);
     }
 
     @After
     public void cleanup() {
         AuthenticationUtil.setAdminUserAsFullyAuthenticatedUser();
+        NodeArchiveService nodeArchiveService = getBean("nodeArchiveService", NodeArchiveService.class);
         transactionHelper.doInTransaction(() -> {
-            if (siteService.getSite(SITE_SHORT_NAME) != null) {
-                siteService.deleteSite(SITE_SHORT_NAME);
+            siteService.deleteSite(siteShortName);
+            NodeRef archivedRef = nodeArchiveService.getArchivedNode(siteRef);
+            if (archivedRef != null && serviceRegistry.getNodeService().exists(archivedRef)) {
+                nodeArchiveService.purgeArchivedNode(archivedRef);
             }
             return null;
         }, false, true);
@@ -62,11 +65,11 @@ public class SitesTest extends RestV1BaseTest {
 
         JsonNode site = null;
         for (JsonNode siteInfo : new ObjectMapper().readTree(body)) {
-            if (SITE_SHORT_NAME.equals(siteInfo.get("site").get("shortName").asText())) {
+            if (siteShortName.equals(siteInfo.get("site").get("shortName").asText())) {
                 site = siteInfo;
             }
         }
-        assertNotNull("mySites should contain " + SITE_SHORT_NAME + ": " + body, site);
+        assertNotNull("mySites should contain " + siteShortName + ": " + body, site);
         assertTrue("metadata was requested", site.get("nodeInfo").has("metadata"));
     }
 
