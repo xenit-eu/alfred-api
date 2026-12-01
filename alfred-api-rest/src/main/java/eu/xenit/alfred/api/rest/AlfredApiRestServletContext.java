@@ -14,7 +14,6 @@ import eu.xenit.alfred.api.rest.staging.workflow.WorkflowWebscript;
 import eu.xenit.alfred.api.rest.v1.bulk.BulkWebscript1;
 import eu.xenit.alfred.api.rest.v1.nodes.NodesWebscript1;
 import eu.xenit.alfred.api.rest.v1.temp.WIPWebscript;
-import eu.xenit.alfred.api.rest.v2.nodes.NodesWebscriptV2;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Arrays;
 import java.util.List;
@@ -39,7 +38,6 @@ import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 @ComponentScan(basePackages = {"eu.xenit.alfred.api"})
 @EnableAlfrescoMvcAop(basePackageClasses = {
         BulkWebscript1.class,
-        NodesWebscriptV2.class,
         NodesWebscript1.class,
         WorkflowWebscript.class,
         WIPWebscript.class
