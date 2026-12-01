@@ -273,6 +273,16 @@ public class NodeContentTest extends RestV1BaseTest {
         assertNull(ranged.header("Content-Range"));
         assertNull(ranged.header("Accept-Ranges"));
         assertArrayEquals(content, ranged.body());
+
+        // Small content is not sent with a Content-Length either.
+        transactionService.getRetryingTransactionHelper().doInTransaction(() -> {
+            nodeService.setContent(file, new ByteArrayInputStream("hello".getBytes(StandardCharsets.UTF_8)),
+                    "content.txt");
+            return null;
+        }, false, true);
+        RestCall.Result small = RestCall.get(url);
+        assertEquals("hello", small.text());
+        assertNull(small.header("Content-Length"));
     }
 
     @Test
@@ -293,7 +303,7 @@ public class NodeContentTest extends RestV1BaseTest {
         // No content property at all, as for a folder or a node created without content, is a 404.
         for (NodeRef withoutContent : List.of(nodes.get(RestV1BaseTest.TESTFILE3_NAME),
                 nodes.get(RestV1BaseTest.TESTFOLDER_NAME))) {
-            RestCall.assertText(RestCall.get(makeNodesUrl(withoutContent, "/content", "admin", "admin")), 404,
+            RestCall.assertUtf8Text(RestCall.get(makeNodesUrl(withoutContent, "/content", "admin", "admin")), 404,
                     "Node Not Found: " + withoutContent);
         }
     }

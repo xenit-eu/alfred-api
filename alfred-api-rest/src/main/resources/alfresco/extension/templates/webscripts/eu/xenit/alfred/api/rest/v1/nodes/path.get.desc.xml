@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Get path</shortname>
+    <description>Returns the display and QName paths of a node</description>
+    <url>/apix/v1/nodes/{space}/{store}/{guid}/path</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction allow="readonly">required</transaction>
+</webscript>

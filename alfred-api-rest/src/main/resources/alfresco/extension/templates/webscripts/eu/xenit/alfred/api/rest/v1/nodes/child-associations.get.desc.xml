@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Get child associations</shortname>
+    <description>Returns the child associations of a node</description>
+    <url>/apix/v1/nodes/{space}/{store}/{guid}/associations/children</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction allow="readonly">required</transaction>
+</webscript>

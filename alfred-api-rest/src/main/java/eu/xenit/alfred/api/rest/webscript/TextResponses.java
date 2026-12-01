@@ -29,7 +29,12 @@ public final class TextResponses {
 
     /** Writes a 200 response without a body or Content-Type. */
     public static void writeEmpty(WebScriptResponse res) {
-        res.setStatus(Status.STATUS_OK);
+        writeEmpty(res, Status.STATUS_OK);
+    }
+
+    /** Writes a response with the given status and without a body or Content-Type. */
+    public static void writeEmpty(WebScriptResponse res, int status) {
+        res.setStatus(status);
         res.setHeader("Cache-Control", "no-cache");
     }
 }

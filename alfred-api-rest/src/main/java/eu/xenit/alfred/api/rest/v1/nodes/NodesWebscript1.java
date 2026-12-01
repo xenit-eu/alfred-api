@@ -1,41 +1,30 @@
 package eu.xenit.alfred.api.rest.v1.nodes;
 
 import com.gradecak.alfresco.mvc.annotation.AlfrescoTransaction;
-import eu.xenit.alfred.api.data.ContentInputStream;
 import eu.xenit.alfred.api.data.NodeRef;
 import eu.xenit.alfred.api.data.QName;
 import eu.xenit.alfred.api.exceptions.FileExistsException;
 import eu.xenit.alfred.api.filefolder.IFileFolderService;
-import eu.xenit.alfred.api.filefolder.NodePath;
-import eu.xenit.alfred.api.node.ChildParentAssociation;
 import eu.xenit.alfred.api.node.INodeService;
 import eu.xenit.alfred.api.node.MetadataChanges;
-import eu.xenit.alfred.api.node.NodeAssociation;
-import eu.xenit.alfred.api.node.NodeAssociations;
 import eu.xenit.alfred.api.node.NodeMetadata;
 import eu.xenit.alfred.api.permissions.IPermissionService;
 import eu.xenit.alfred.api.permissions.NodePermission;
-import eu.xenit.alfred.api.permissions.PermissionValue;
 import eu.xenit.alfred.api.rest.v1.AlfredApiV1Webscript;
 import eu.xenit.alfred.api.rest.v1.nodes.ChangeAclsOptions.Access;
 import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import org.alfresco.model.ContentModel;
 import org.alfresco.repo.security.permissions.AccessDeniedException;
 import org.alfresco.repo.transaction.RetryingTransactionHelper;
 import org.alfresco.service.ServiceRegistry;
-import org.alfresco.service.cmr.repository.InvalidNodeRefException;
 import org.apache.http.HttpStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -43,7 +32,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
-
 
 @AlfrescoTransaction
 @RestController
@@ -79,20 +67,6 @@ public class NodesWebscript1 extends AlfredApiV1Webscript {
         return writeJsonResponse(nodeMetadata);
     }
 
-    @AlfrescoTransaction(readOnly = true)
-    @GetMapping(value = "/v1/nodes/{space}/{store}/{guid}/metadata")
-    public ResponseEntity<NodeMetadata> getMetadata(@PathVariable String space, @PathVariable String store,
-            @PathVariable String guid) {
-        NodeMetadata nodeMetadata = nodeService.getMetadata(
-                this.createNodeRef(space, store, guid)
-        );
-        if (nodeMetadata == null) {
-            return ResponseEntity.notFound().build();
-        } else {
-            return writeJsonResponse(nodeMetadata);
-        }
-    }
-
     @AlfrescoTransaction
     @DeleteMapping(value = "/v1/nodes/{space}/{store}/{guid}")
     public ResponseEntity<String> deleteNode(@PathVariable final String space, @PathVariable final String store,
@@ -110,17 +84,6 @@ public class NodesWebscript1 extends AlfredApiV1Webscript {
         return ResponseEntity
                 .status(HttpStatus.SC_NOT_FOUND)
                 .body(String.format("Failed to delete node, node does not exist: %s", nodeRef.toString()));
-    }
-
-    @AlfrescoTransaction(readOnly = true)
-    @GetMapping(value = "/v1/nodes/{space}/{store}/{guid}/associations")
-    public ResponseEntity<NodeAssociations> getAssociations(@PathVariable String space, @PathVariable String store,
-            @PathVariable String guid) {
-        return writeJsonResponse(
-                this.nodeService.getAssociations(
-                        this.createNodeRef(space, store, guid)
-                )
-        );
     }
 
     @AlfrescoTransaction
@@ -149,55 +112,6 @@ public class NodesWebscript1 extends AlfredApiV1Webscript {
         return ResponseEntity.ok().build();
     }
 
-    @AlfrescoTransaction(readOnly = true)
-    @GetMapping(value = "/v1/nodes/{space}/{store}/{guid}/associations/parents")
-    public ResponseEntity<List<ChildParentAssociation>> getParentAssociations(@PathVariable String space,
-            @PathVariable String store,
-            @PathVariable String guid) {
-        return writeJsonResponse(
-                this.nodeService.getParentAssociations(
-                        this.createNodeRef(space, store, guid)
-                )
-        );
-    }
-
-    @AlfrescoTransaction(readOnly = true)
-    @GetMapping(value = "/v1/nodes/{space}/{store}/{guid}/associations/children")
-    public ResponseEntity<List<ChildParentAssociation>> getChildAssociations(@PathVariable String space,
-            @PathVariable String store,
-            @PathVariable String guid) {
-        return writeJsonResponse(
-                this.nodeService.getChildAssociations(
-                        this.createNodeRef(space, store, guid)
-                )
-        );
-    }
-
-    @AlfrescoTransaction(readOnly = true)
-    @GetMapping(value = "/v1/nodes/{space}/{store}/{guid}/associations/targets")
-    public ResponseEntity<List<NodeAssociation>> getSourcePeerAssociations(@PathVariable String space,
-            @PathVariable String store,
-            @PathVariable String guid) {
-        return writeJsonResponse(
-                this.nodeService.getTargetAssociations(
-                        this.createNodeRef(space, store, guid)
-                )
-        );
-    }
-
-    @AlfrescoTransaction(readOnly = true)
-    @GetMapping(value = "/v1/nodes/{space}/{store}/{guid}/permissions")
-    // It would seem permissions can always be retrieved?
-    public ResponseEntity<Map<String, PermissionValue>> getPermissions(@PathVariable String space,
-            @PathVariable String store,
-            @PathVariable String guid) {
-        return writeJsonResponse(
-                this.permissionService.getPermissions(
-                        this.createNodeRef(space, store, guid)
-                )
-        );
-    }
-
     @AlfrescoTransaction
     @PostMapping(value = "/v1/nodes/{space}/{store}/{guid}/permissions/authority/{authority}/permission/{permission}")
     public ResponseEntity<Void> setPermission(@PathVariable String space, @PathVariable String store,
@@ -216,17 +130,6 @@ public class NodesWebscript1 extends AlfredApiV1Webscript {
             @PathVariable String permission) {
         this.permissionService.deletePermission(this.createNodeRef(space, store, guid), authority, permission);
         return ResponseEntity.ok().build();
-    }
-
-    @AlfrescoTransaction(readOnly = true)
-    @GetMapping(value = "/v1/nodes/{space}/{store}/{guid}/acl")
-    public ResponseEntity<NodePermission> getAcls(@PathVariable String space, @PathVariable String store,
-            @PathVariable String guid) {
-        return writeJsonResponse(
-                this.permissionService.getNodePermissions(
-                        this.createNodeRef(space, store, guid)
-                )
-        );
     }
 
     @AlfrescoTransaction
@@ -262,79 +165,6 @@ public class NodesWebscript1 extends AlfredApiV1Webscript {
                 this.createNodeRef(space, store, guid), permissions
         );
         return ResponseEntity.ok().build();
-    }
-
-    @AlfrescoTransaction(readOnly = true)
-    @GetMapping(value = "/v1/nodes/{space}/{store}/{guid}/path")
-    public ResponseEntity<NodePath> getPath(@PathVariable String space, @PathVariable String store,
-            @PathVariable String guid) {
-        return writeJsonResponse(
-                this.fileFolderService.getPath(
-                        this.createNodeRef(space, store, guid)
-                )
-        );
-    }
-
-    @AlfrescoTransaction(readOnly = true)
-    @GetMapping(value = "/v1/nodes/{space}/{store}/{guid}")
-    public ResponseEntity<Object> getAllInfoOfNode(@PathVariable String space, @PathVariable String store,
-            @PathVariable String guid) {
-        try {
-            // This method will return a null result if user has insufficient permissions
-            NodeInfo nodeInfo = NodeInfos.nodeRefToNodeInfo(
-                    this.createNodeRef(space, store, guid),
-                    this.fileFolderService, this.nodeService, this.permissionService
-            );
-            if (nodeInfo != null) {
-                return writeJsonResponse(nodeInfo);
-            }
-            return ResponseEntity
-                    .status(HttpStatus.SC_UNAUTHORIZED)
-                    .body(String.format("Insufficient permissions for node %s://%s/%s", space, store, guid));
-        } catch (InvalidNodeRefException invalidNodeRefException) {
-            logger.debug("Failed to get node info, node does not exist: {}://{}/{}", space, store, guid,
-                    invalidNodeRefException);
-            return ResponseEntity
-                    .status(HttpStatus.SC_NOT_FOUND)
-                    .body("Failed to get node info, node does not exist.");
-        }
-    }
-
-    @AlfrescoTransaction
-    @PostMapping(value = "/v1/nodes/nodeInfo")
-    public ResponseEntity<Object> getAllInfoOfNodes(@RequestBody final NodeInfoRequest nodeInfoRequest) {
-        List<NodeInfo> nodeInfoList = NodeInfos.nodeRefToNodeInfo(nodeInfoRequest,
-                this.fileFolderService,
-                this.nodeService,
-                this.permissionService
-        );
-        return writeJsonResponse(nodeInfoList);
-    }
-
-    @AlfrescoTransaction(readOnly = true)
-    @GetMapping(value = "/v1/nodes/{space}/{store}/{guid}/ancestors")
-    public ResponseEntity<Object> retrieveAncestors(@PathVariable String space, @PathVariable String store,
-            @PathVariable String guid,
-            @RequestParam(required = false) String root) {
-        NodeRef nodeRef = this.createNodeRef(space, store, guid);
-        NodeRef rootRef = null;
-        if (root != null) {
-            rootRef = new NodeRef(root);
-        }
-
-        try {
-            List<NodeRef> ancestors = nodeService.getAncestors(nodeRef, rootRef);
-            AncestorsObject ancestorsObject = new AncestorsObject(nodeRef, ancestors);
-            return writeJsonResponse(ancestorsObject);
-        } catch (InvalidNodeRefException ex) {
-            logger.error("noderef does not exist", ex);
-            return ResponseEntity.status(HttpStatus.SC_NOT_FOUND)
-                    .body(ex.getMessage());
-        } catch (AccessDeniedException ex) {
-            logger.error("access denied on noderef", ex);
-            return ResponseEntity.status(HttpStatus.SC_FORBIDDEN)
-                    .body(ex.getMessage());
-        }
     }
 
     @AlfrescoTransaction
@@ -420,20 +250,6 @@ public class NodesWebscript1 extends AlfredApiV1Webscript {
         }
     }
 
-    @AlfrescoTransaction(readOnly = true)
-    @GetMapping(value = "/v1/nodes/{space}/{store}/{guid}/content")
-    public ResponseEntity<?> getContent(@PathVariable String space, @PathVariable String store,
-            @PathVariable String guid) {
-        final NodeRef nodeRef = this.createNodeRef(space, store, guid);
-        ContentInputStream contentInputStream = nodeService.getContent(nodeRef);
-        if (contentInputStream == null) {
-            return writeNotFoundResponse(nodeRef);
-        }
-        return ResponseEntity.ok()
-                .header("Content-Type", contentInputStream.getMimetype())
-                .body(new InputStreamResource(contentInputStream.getInputStream()));
-    }
-
     @AlfrescoTransaction
     @DeleteMapping(value = "/v1/nodes/{space}/{store}/{guid}/content")
     public ResponseEntity<Void> deleteContent(@PathVariable String space, @PathVariable String store,
@@ -445,17 +261,6 @@ public class NodesWebscript1 extends AlfredApiV1Webscript {
             return null;
         }, false, true);
         return ResponseEntity.ok().build();
-    }
-
-    @AlfrescoTransaction(readOnly = true)
-    @GetMapping(value = "/v1/nodes/{space}/{store}/{guid}/exists")
-    public ResponseEntity<Boolean> exists(@PathVariable String space, @PathVariable String store,
-            @PathVariable String guid) {
-        return writeJsonResponse(
-                nodeService.exists(
-                        this.createNodeRef(space, store, guid)
-                )
-        );
     }
 
     @ExceptionHandler(AccessDeniedException.class)

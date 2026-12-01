@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Get permissions</shortname>
+    <description>Returns the permissions of the current user on a node</description>
+    <url>/apix/v1/nodes/{space}/{store}/{guid}/permissions</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction allow="readonly">required</transaction>
+</webscript>

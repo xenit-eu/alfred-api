@@ -2,7 +2,6 @@ package eu.xenit.alfred.api.rest.v1.tests;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -36,9 +35,9 @@ public class NodeReadsTest extends RestV1BaseTest {
     public void testMissingNode() throws IOException {
         init();
 
-        RestCall.assertText(get(MISSING, ""), 401, "Insufficient permissions for node " + MISSING);
+        RestCall.assertUtf8Text(get(MISSING, ""), 401, "Insufficient permissions for node " + MISSING);
         RestCall.assertEmpty(get(MISSING, "/metadata"), 404);
-        RestCall.assertText(get(MISSING, "/ancestors"), 404,
+        RestCall.assertUtf8Text(get(MISSING, "/ancestors"), 404,
                 "node with node reference " + MISSING + " does not exist");
         assertEquals(500, get(MISSING, "/path").status());
         assertEquals(500, get(MISSING, "/associations").status());
@@ -47,7 +46,7 @@ public class NodeReadsTest extends RestV1BaseTest {
         JsonNode acl = RestCall.assertJson(get(MISSING, "/acl"));
         assertTrue(acl.get("inheritFromParent").asBoolean());
         assertEquals(0, acl.get("ownAccessList").size());
-        RestCall.assertText(get(MISSING, "/content"), 404, "Node Not Found: " + MISSING);
+        RestCall.assertUtf8Text(get(MISSING, "/content"), 404, "Node Not Found: " + MISSING);
     }
 
     @Test
@@ -55,15 +54,14 @@ public class NodeReadsTest extends RestV1BaseTest {
         NodeRef node = init().get(NOUSERRIGHTS_FILE_NAME);
 
         // The same response as for a missing node.
-        RestCall.assertText(getWithoutRights(node, ""), 401, "Insufficient permissions for node " + node);
+        RestCall.assertUtf8Text(getWithoutRights(node, ""), 401, "Insufficient permissions for node " + node);
         for (String route : List.of("/metadata", "/path", "/associations", "/acl", "/content")) {
-            RestCall.assertText(getWithoutRights(node, route), 403, NOT_AUTHORISED);
+            RestCall.assertUtf8Text(getWithoutRights(node, route), 403, NOT_AUTHORISED);
         }
         // Ancestors reports the exception message instead, which starts with Alfresco's error number.
         RestCall.Result ancestors = getWithoutRights(node, "/ancestors");
         assertEquals(403, ancestors.status());
-        assertNotNull("Response has no Content-Type header", ancestors.contentType());
-        assertTrue(ancestors.contentType(), ancestors.contentType().startsWith("text/plain"));
+        assertEquals("text/plain;charset=UTF-8", ancestors.contentType());
         assertTrue(ancestors.text(), ancestors.text().contains("no read access on node with node reference " + node));
         assertTrue(RestCall.assertJson(getWithoutRights(node, "/exists")).asBoolean());
         assertEquals("DENY", RestCall.assertJson(getWithoutRights(node, "/permissions")).get("Read").asText());
@@ -82,6 +80,13 @@ public class NodeReadsTest extends RestV1BaseTest {
         String root = ancestors.get(1);
         JsonNode limited = RestCall.assertJson(get(file, "/ancestors?root=" + root));
         assertEquals(ancestors.subList(0, 2), values(limited.get("ancestors")));
+    }
+
+    @Test
+    public void testGenericNodeRouteTakesExtraPathSegmentsIntoTheGuid() throws IOException {
+        NodeRef file = init().get(TESTFILE_NAME);
+        // URI template variables can span '/', so the node route matches with the guid "<guid>/bogus".
+        RestCall.assertUtf8Text(get(file, "/bogus"), 401, "Insufficient permissions for node " + file + "/bogus");
     }
 
     private RestCall.Result get(NodeRef node, String route) throws IOException {
