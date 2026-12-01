@@ -3,6 +3,7 @@ package eu.xenit.alfred.api.rest.v1.tests;
 import static org.junit.Assert.assertEquals;
 
 import eu.xenit.alfred.api.data.NodeRef;
+import eu.xenit.alfred.api.rest.RestCall;
 import java.io.IOException;
 import java.util.HashMap;
 import org.alfresco.model.ContentModel;
@@ -170,6 +171,12 @@ public class AssociationsTest extends RestV1BaseTest {
                         return null;
                     }
                 }, false, true);
+    }
+
+    @Test
+    public void testDeleteAssociationWithoutParametersIsA400() throws IOException {
+        NodeRef file = init().get(RestV1BaseTest.TESTFILE_NAME);
+        assertEquals(400, RestCall.delete(makeNodesUrl(file, "/associations", "admin", "admin")).status());
     }
 
     @After

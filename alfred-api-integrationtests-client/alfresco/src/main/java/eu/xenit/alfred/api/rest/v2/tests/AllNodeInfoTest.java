@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 import eu.xenit.alfred.api.data.NodeRef;
+import eu.xenit.alfred.api.rest.RestCall;
 import eu.xenit.alfred.api.rest.v1.tests.RestV1BaseTest;
 import java.io.IOException;
 import java.util.HashMap;
@@ -143,6 +144,16 @@ public class AllNodeInfoTest extends RestV2BaseTest {
             JSONArray responseJsonArray = new JSONArray(responseString);
             assertEquals(1, responseJsonArray.length());
         }
+    }
+
+    @Test
+    public void testGetNodeInfoOfAMissingOrUnreadableNodeIsAnEmpty200() throws IOException {
+        NodeRef unreadable = init().get(RestV1BaseTest.NOUSERRIGHTS_FILE_NAME);
+        NodeRef missing = new NodeRef("workspace://SpacesStore/00000000-0000-0000-0000-000000000000");
+
+        RestCall.assertEmpty(RestCall.get(makeNodesUrl(missing, "", "admin", "admin")), 200);
+        RestCall.assertEmpty(RestCall.get(makeNodesUrl(unreadable, "", RestV1BaseTest.USERWITHOUTRIGHTS,
+                RestV1BaseTest.USERWITHOUTRIGHTS)), 200);
     }
 
     @After

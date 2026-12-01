@@ -2,6 +2,7 @@ package eu.xenit.alfred.api.rest;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -9,6 +10,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import java.util.TreeMap;
 import org.apache.http.Header;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.fluent.Request;
@@ -35,11 +38,20 @@ public final class RestCall {
         return execute(Request.Post(url).bodyString(body, contentType));
     }
 
-    private static Result execute(Request request) throws IOException {
+    public static Result delete(String url) throws IOException {
+        return execute(Request.Delete(url));
+    }
+
+    /** Executes a request built by the caller, for example one with extra headers. */
+    public static Result execute(Request request) throws IOException {
         HttpResponse response = request.execute().returnResponse();
         byte[] body = response.getEntity() == null ? new byte[0] : EntityUtils.toByteArray(response.getEntity());
+        Map<String, String> headers = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        for (Header header : response.getAllHeaders()) {
+            headers.putIfAbsent(header.getName(), header.getValue());
+        }
         return new Result(response.getStatusLine().getStatusCode(), header(response, "Content-Type"),
-                header(response, "Cache-Control"), body);
+                header(response, "Cache-Control"), body, headers);
     }
 
     private static String header(HttpResponse response, String name) {
@@ -53,6 +65,14 @@ public final class RestCall {
         assertEquals("application/json", result.contentType());
         assertEquals("no-cache", result.cacheControl());
         return new ObjectMapper().readTree(result.body());
+    }
+
+    /** Asserts a response with the given status, the expected API headers and no body or Content-Type. */
+    public static void assertEmpty(Result result, int status) {
+        assertEquals("Unexpected status, response body: " + result.text(), status, result.status());
+        assertNull("Unexpected Content-Type", result.contentType());
+        assertEquals("no-cache", result.cacheControl());
+        assertEquals(0, result.body().length);
     }
 
     /** Asserts a plain-text response with the given status and message, decoded with its declared charset. */
@@ -72,7 +92,12 @@ public final class RestCall {
         assertEquals(message, new String(result.body(), StandardCharsets.UTF_8));
     }
 
-    public record Result(int status, String contentType, String cacheControl, byte[] body) {
+    public record Result(int status, String contentType, String cacheControl, byte[] body, Map<String, String> headers) {
+
+        /** The first value of a response header (case-insensitive), or {@code null}. */
+        public String header(String name) {
+            return headers.get(name);
+        }
 
         /** The body decoded with the charset declared in Content-Type, or UTF-8 (the JSON encoding) if none is. */
         public String text() {
