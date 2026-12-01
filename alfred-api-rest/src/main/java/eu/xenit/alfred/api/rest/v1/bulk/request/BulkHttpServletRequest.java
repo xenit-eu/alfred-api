@@ -15,6 +15,8 @@ import java.util.Enumeration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.extensions.surf.util.URLDecoder;
 import org.springframework.util.StringUtils;
 
@@ -23,6 +25,8 @@ import org.springframework.util.StringUtils;
  * parameters and body are the sub-request's; everything else, including the headers, is the bulk request's.
  */
 public class BulkHttpServletRequest extends HttpServletRequestWrapper {
+
+    private static final Logger logger = LoggerFactory.getLogger(BulkHttpServletRequest.class);
 
     private static final String HTTP = "http";
 
@@ -71,6 +75,7 @@ public class BulkHttpServletRequest extends HttpServletRequestWrapper {
                     String value = separator < 0 ? "" : decode(pair.substring(separator + 1));
                     values.computeIfAbsent(decode(name), key -> new ArrayList<>()).add(value);
                 } catch (IllegalArgumentException malformedEscape) {
+                    logger.debug("Ignoring a query parameter with a malformed escape sequence");
                 }
             }
         }

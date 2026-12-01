@@ -8,7 +8,6 @@ import eu.xenit.alfred.api.node.INodeService;
 import eu.xenit.alfred.api.node.MetadataChanges;
 import eu.xenit.alfred.api.permissions.IPermissionService;
 import eu.xenit.alfred.api.rest.jackson.ObjectMapperFactory;
-import eu.xenit.alfred.api.rest.v1.AlfredApiV1Webscript;
 import java.io.IOException;
 import java.io.InputStream;
 import org.alfresco.model.ContentModel;
@@ -143,7 +142,7 @@ public class UploadWebscript extends AbstractWebScript {
                     new eu.xenit.alfred.api.data.NodeRef(fileExistsException.getParentNodeRef().toString()),
                     fileExistsException.getName());
         }
-        return AlfredApiV1Webscript.nodeRefToNodeInfo(resultRef, fileFolderService, nodeService, permissionService);
+        return NodeInfos.nodeRefToNodeInfo(resultRef, fileFolderService, nodeService, permissionService);
     }
 
 

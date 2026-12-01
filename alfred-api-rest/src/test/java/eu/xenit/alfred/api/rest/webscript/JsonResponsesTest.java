@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -96,6 +97,7 @@ class JsonResponsesTest {
     /** Jackson wraps the getter's exception in a JsonMappingException, which is an IOException. */
     private static final class Unserializable {
 
+        @JsonProperty
         public String getValue() {
             throw new IllegalStateException("not serializable");
         }

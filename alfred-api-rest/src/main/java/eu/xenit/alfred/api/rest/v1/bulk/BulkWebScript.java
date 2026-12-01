@@ -14,8 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.Function;
-import java.util.stream.Collectors;
+import java.util.Map;
 import org.alfresco.repo.security.authentication.AuthenticationUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -114,7 +113,13 @@ public class BulkWebScript extends AbstractWebScript {
                 body = strBody;
             }
         }
-        return new BulkSubResult(resp.getStatus(), body, resp.getHeaderNames().stream().collect(
-                Collectors.toMap(Function.identity(), resp::getHeader)));
+        Map<String, String> headers = new HashMap<>();
+        for (String name : resp.getHeaderNames()) {
+            String value = resp.getHeader(name);
+            if (value != null) {
+                headers.put(name, value);
+            }
+        }
+        return new BulkSubResult(resp.getStatus(), body, headers);
     }
 }

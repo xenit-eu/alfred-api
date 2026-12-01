@@ -7,6 +7,7 @@ import eu.xenit.alfred.api.node.INodeService;
 import eu.xenit.alfred.api.permissions.IPermissionService;
 import eu.xenit.alfred.api.rest.v1.AlfredApiV1Webscript;
 import eu.xenit.alfred.api.rest.v1.nodes.NodeInfo;
+import eu.xenit.alfred.api.rest.v1.nodes.NodeInfos;
 import eu.xenit.alfred.api.sites.ISite;
 import eu.xenit.alfred.api.sites.ISiteService;
 import java.util.ArrayList;
@@ -70,7 +71,7 @@ public class SitesWebscript1 extends AlfredApiV1Webscript {
         List<SiteInfo> siteInfoList = new ArrayList<>();
         for (ISite site : sites) {
             NodeRef siteRef = site.getNodeRef();
-            NodeInfo nodeInfo = nodeRefToNodeInfo(siteRef, fileFolderService, nodeService, permissionService,
+            NodeInfo nodeInfo = NodeInfos.nodeRefToNodeInfo(siteRef, fileFolderService, nodeService, permissionService,
                     retrievePath, retrieveMetadata, retrievePermissions, true, retrieveChildAssocs,
                     retrieveParentAssocs, retrieveTargetAssocs, retrieveSourceAssocs);
             SiteInfo siteInfo = new SiteInfo(site, nodeInfo);

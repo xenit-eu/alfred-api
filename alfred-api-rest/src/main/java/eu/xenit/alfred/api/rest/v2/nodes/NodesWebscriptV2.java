@@ -13,7 +13,10 @@ import eu.xenit.alfred.api.rest.v1.AlfredApiV1Webscript;
 import eu.xenit.alfred.api.rest.v1.nodes.CreateNodeOptions;
 import eu.xenit.alfred.api.rest.v1.nodes.NodeInfo;
 import eu.xenit.alfred.api.rest.v1.nodes.NodeInfoRequest;
-import eu.xenit.alfred.api.rest.v2.AlfredApiV2Webscript;
+import eu.xenit.alfred.api.rest.v1.nodes.NodeInfos;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.alfresco.service.ServiceRegistry;
 import org.apache.http.HttpStatus;
 import org.json.JSONException;
@@ -25,13 +28,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.atomic.AtomicInteger;
-
 @AlfrescoAuthentication
 @RestController
-public class NodesWebscriptV2 extends AlfredApiV2Webscript {
+public class NodesWebscriptV2 extends AlfredApiV1Webscript {
 
     private final INodeService nodeService;
 
@@ -56,7 +55,7 @@ public class NodesWebscriptV2 extends AlfredApiV2Webscript {
             @PathVariable String guid) {
         NodeRef nodeRef = this.createNodeRef(space, store, guid);
 
-        NodeInfo nodeInfo = AlfredApiV1Webscript
+        NodeInfo nodeInfo = NodeInfos
                 .nodeRefToNodeInfo(nodeRef, this.fileFolderService, this.nodeService, this.permissionService);
 
         return writeJsonResponse(nodeInfo);
@@ -66,7 +65,7 @@ public class NodesWebscriptV2 extends AlfredApiV2Webscript {
     @PostMapping(value = "/v2/nodes/nodeInfo")
     public ResponseEntity<List<NodeInfo>> getAllInfos(@RequestBody final NodeInfoRequest nodeInfoRequest)
             throws JSONException {
-        List<NodeInfo> nodeInfoList = AlfredApiV1Webscript.nodeRefToNodeInfo(
+        List<NodeInfo> nodeInfoList = NodeInfos.nodeRefToNodeInfo(
                 nodeInfoRequest,
                 this.fileFolderService,
                 this.nodeService,
@@ -143,7 +142,7 @@ public class NodesWebscriptV2 extends AlfredApiV2Webscript {
 
         NodeRef resultRef = new NodeRef(resultObject.toString());
 
-        NodeInfo nodeInfo = AlfredApiV1Webscript
+        NodeInfo nodeInfo = NodeInfos
                 .nodeRefToNodeInfo(resultRef, this.fileFolderService, this.nodeService, this.permissionService);
 
         return writeJsonResponse(nodeInfo);

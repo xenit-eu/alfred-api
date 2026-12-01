@@ -21,7 +21,6 @@ import eu.xenit.alfred.api.permissions.NodePermission;
 import eu.xenit.alfred.api.permissions.PermissionValue;
 import eu.xenit.alfred.api.rest.v1.AlfredApiV1Webscript;
 import eu.xenit.alfred.api.rest.v1.nodes.ChangeAclsOptions.Access;
-import java.io.IOException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -48,7 +47,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.multipart.MultipartFile;
 
 
 @AlfrescoTransaction
@@ -291,7 +289,7 @@ public class NodesWebscript1 extends AlfredApiV1Webscript {
             @PathVariable String guid) {
         try {
             // This method will return a null result if user has insufficient permissions
-            NodeInfo nodeInfo = AlfredApiV1Webscript.nodeRefToNodeInfo(
+            NodeInfo nodeInfo = NodeInfos.nodeRefToNodeInfo(
                     this.createNodeRef(space, store, guid),
                     this.fileFolderService, this.nodeService, this.permissionService
             );
@@ -313,7 +311,7 @@ public class NodesWebscript1 extends AlfredApiV1Webscript {
     @AlfrescoTransaction
     @PostMapping(value = "/v1/nodes/nodeInfo")
     public ResponseEntity<Object> getAllInfoOfNodes(@RequestBody final NodeInfoRequest nodeInfoRequest) {
-        List<NodeInfo> nodeInfoList = AlfredApiV1Webscript.nodeRefToNodeInfo(nodeInfoRequest,
+        List<NodeInfo> nodeInfoList = NodeInfos.nodeRefToNodeInfo(nodeInfoRequest,
                 this.fileFolderService,
                 this.nodeService,
                 this.permissionService
@@ -398,7 +396,7 @@ public class NodesWebscript1 extends AlfredApiV1Webscript {
             }
             NodeRef resultRef = new NodeRef(resultObject.toString());
 
-            NodeInfo nodeInfo = AlfredApiV1Webscript
+            NodeInfo nodeInfo = NodeInfos
                     .nodeRefToNodeInfo(resultRef, this.fileFolderService, this.nodeService, this.permissionService);
 
             return writeJsonResponse(nodeInfo);
@@ -536,31 +534,6 @@ public class NodesWebscript1 extends AlfredApiV1Webscript {
                         this.createNodeRef(space, store, guid)
                 )
         );
-    }
-
-    public NodeRef createNodeForUpload(String finalParent,
-            MultipartFile file,
-            String finalType,
-            MetadataChanges finalMetadata,
-            Boolean finalExtractMetadata) throws IOException {
-        NodeRef newNode = nodeService
-                .createNode(new NodeRef(finalParent), file.getOriginalFilename(),
-                        new QName(finalType));
-        nodeService.setContent(newNode, file.getInputStream(), file.getOriginalFilename());
-
-        if (finalMetadata != null) {
-            nodeService.setMetadata(newNode, finalMetadata);
-        }
-
-        if (Boolean.TRUE.equals(finalExtractMetadata)) {
-            try {
-                nodeService.extractMetadata(newNode);
-                logger.debug("Metadata extracted");
-            } catch (Exception ex) {
-                logger.warn("Exception while extracting metadata", ex);
-            }
-        }
-        return newNode;
     }
 
     @ExceptionHandler(AccessDeniedException.class)
