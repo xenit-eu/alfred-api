@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Add comment</shortname>
+    <description>Adds a comment to a node</description>
+    <url>/apix/v1/nodes/{space}/{store}/{guid}/comments</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction>required</transaction>
+</webscript>

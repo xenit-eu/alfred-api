@@ -178,7 +178,7 @@ public class CommentsTest extends RestV1BaseTest {
         String url = makeCommentsUrl(initializedRefs.get(COMMENTNODE1), "admin", "admin");
 
         // A plain-text message, not JSON.
-        RestCall.assertText(RestCall.delete(url), HttpStatus.SC_OK,
+        RestCall.assertUtf8Text(RestCall.delete(url), HttpStatus.SC_OK,
                 "Comment " + initializedRefs.get(COMMENTNODE1) + " deleted");
 
         // Alfresco Cache is lagging behind...
@@ -199,7 +199,7 @@ public class CommentsTest extends RestV1BaseTest {
         URIBuilder builder = new URIBuilder(url);
         builder.addParameter(PAGESIZE, "10");
         builder.addParameter(SKIPCOUNT, "0");
-        RestCall.assertText(RestCall.get(builder.build().toString()), 403, NOT_AUTHORISED);
+        RestCall.assertUtf8Text(RestCall.get(builder.build().toString()), 403, NOT_AUTHORISED);
     }
 
     @Test
@@ -209,7 +209,7 @@ public class CommentsTest extends RestV1BaseTest {
         URIBuilder builder = new URIBuilder(url);
         builder.addParameter(PAGESIZE, "10");
         builder.addParameter(SKIPCOUNT, "0");
-        RestCall.assertText(RestCall.get(builder.build().toString()), 404, "Node Not Found: " + MISSING_NODE);
+        RestCall.assertUtf8Text(RestCall.get(builder.build().toString()), 404, "Node Not Found: " + MISSING_NODE);
     }
 
     @Test
@@ -239,17 +239,17 @@ public class CommentsTest extends RestV1BaseTest {
         String commentUrl = makeCommentsUrl(MISSING_NODE, "admin", "admin");
         String newComment = "{\"content\":\"new content\"}";
 
-        RestCall.assertText(RestCall.post(makeNodesUrl(MISSING_NODE, "/comments", "admin", "admin"),
+        RestCall.assertUtf8Text(RestCall.post(makeNodesUrl(MISSING_NODE, "/comments", "admin", "admin"),
                 ContentType.APPLICATION_JSON, newComment), 404, notFound);
-        RestCall.assertText(RestCall.get(commentUrl), 404, notFound);
-        RestCall.assertText(RestCall.put(commentUrl, ContentType.APPLICATION_JSON, newComment), 404, notFound);
-        RestCall.assertText(RestCall.delete(commentUrl), 404, notFound);
+        RestCall.assertUtf8Text(RestCall.get(commentUrl), 404, notFound);
+        RestCall.assertUtf8Text(RestCall.put(commentUrl, ContentType.APPLICATION_JSON, newComment), 404, notFound);
+        RestCall.assertUtf8Text(RestCall.delete(commentUrl), 404, notFound);
     }
 
     @Test
     public void testGetCommentAccessDenied() throws IOException {
         HashMap<String, NodeRef> initializedRefs = init();
-        RestCall.assertText(RestCall.get(makeCommentsUrl(initializedRefs.get(COMMENTNODE_NORIGHTS),
+        RestCall.assertUtf8Text(RestCall.get(makeCommentsUrl(initializedRefs.get(COMMENTNODE_NORIGHTS),
                 USERWITHOUTRIGHTS, USERWITHOUTRIGHTS)), 403, NOT_AUTHORISED);
     }
 

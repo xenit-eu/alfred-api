@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>List comments</shortname>
+    <description>Returns a page of the comments on a node (skipcount defaults to 0, pagesize to 10)</description>
+    <url>/apix/v1/nodes/{space}/{store}/{guid}/comments</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction allow="readonly">required</transaction>
+</webscript>

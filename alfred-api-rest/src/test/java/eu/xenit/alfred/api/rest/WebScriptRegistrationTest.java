@@ -88,6 +88,11 @@ class WebScriptRegistrationTest {
                 "eu.xenit.alfred.api.rest.v1.version.VersionWebScript",
                 "eu.xenit.alfred.api.rest.v1.categories.CategoriesWebScript",
                 "eu.xenit.alfred.api.rest.v1.bulk.BulkWebScript",
+                "eu.xenit.alfred.api.rest.v1.comments.CommentsListWebScript",
+                "eu.xenit.alfred.api.rest.v1.comments.CommentAddWebScript",
+                "eu.xenit.alfred.api.rest.v1.comments.CommentGetWebScript",
+                "eu.xenit.alfred.api.rest.v1.comments.CommentUpdateWebScript",
+                "eu.xenit.alfred.api.rest.v1.comments.CommentDeleteWebScript",
                 "eu.xenit.alfred.api.rest.v1.nodes.UploadWebscript",
                 "eu.xenit.alfred.api.rest.v1.nodes.SetNodeContentWebscript")) {
             assertTrue(discovered.contains(expected), "Expected to discover " + expected + " in " + discovered);

@@ -1,9 +1,6 @@
 package eu.xenit.alfred.api.rest.v1.nodes;
 
 import com.gradecak.alfresco.mvc.annotation.AlfrescoTransaction;
-import eu.xenit.alfred.api.comments.Comment;
-import eu.xenit.alfred.api.comments.Conversation;
-import eu.xenit.alfred.api.comments.ICommentService;
 import eu.xenit.alfred.api.data.ContentInputStream;
 import eu.xenit.alfred.api.data.NodeRef;
 import eu.xenit.alfred.api.data.QName;
@@ -30,7 +27,6 @@ import org.alfresco.repo.security.permissions.AccessDeniedException;
 import org.alfresco.repo.transaction.RetryingTransactionHelper;
 import org.alfresco.service.ServiceRegistry;
 import org.alfresco.service.cmr.repository.InvalidNodeRefException;
-import org.alfresco.service.cmr.security.PermissionService;
 import org.apache.http.HttpStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -61,17 +57,13 @@ public class NodesWebscript1 extends AlfredApiV1Webscript {
 
     private final IFileFolderService fileFolderService;
 
-    private final ICommentService commentService;
-
     private final ServiceRegistry serviceRegistry;
 
     public NodesWebscript1(INodeService nodeService, IPermissionService permissionService,
-            IFileFolderService fileFolderService, ICommentService commentService,
-            @Qualifier("ServiceRegistry") ServiceRegistry serviceRegistry) {
+            IFileFolderService fileFolderService, @Qualifier("ServiceRegistry") ServiceRegistry serviceRegistry) {
         this.nodeService = nodeService;
         this.permissionService = permissionService;
         this.fileFolderService = fileFolderService;
-        this.commentService = commentService;
         this.serviceRegistry = serviceRegistry;
     }
 
@@ -426,76 +418,6 @@ public class NodesWebscript1 extends AlfredApiV1Webscript {
                     new NodeRef(fileExistsException.getParentNodeRef().toString()),
                     fileExistsException.getName());
         }
-    }
-
-    @AlfrescoTransaction(readOnly = true)
-    @GetMapping(value = "/v1/nodes/{space}/{store}/{guid}/comments")
-    public ResponseEntity<?> getComments(@PathVariable String space, @PathVariable String store,
-            @PathVariable String guid, @RequestParam(defaultValue = "0") int skipcount,
-            @RequestParam(defaultValue = "10") int pagesize) {
-        final NodeRef target = this.createNodeRef(space, store, guid);
-        if (!nodeService.exists(target)) {
-            return writeNotFoundResponse(target);
-        }
-        if (permissionService.hasPermission(target, PermissionService.READ)) {
-            Conversation comments = commentService.getComments(target, skipcount, pagesize);
-            boolean canCreate = permissionService.hasPermission(target, PermissionService.CREATE_CHILDREN);
-            comments.setCreatable(canCreate);
-            return writeJsonResponse(comments);
-        }
-        return writeNotAuthorizedResponse(new AccessDeniedException(target.getValue()));
-    }
-
-    @AlfrescoTransaction
-    @PostMapping(value = "/v1/nodes/{space}/{store}/{guid}/comments")
-    public ResponseEntity<?> addComment(@PathVariable String space, @PathVariable String store,
-            @PathVariable String guid, @RequestBody final Comment newComment) {
-        final NodeRef target = this.createNodeRef(space, store, guid);
-        if (!nodeService.exists(target)) {
-            return writeNotFoundResponse(target);
-        }
-        Comment responseComment = commentService.addNewComment(target, newComment.getContent());
-        return writeJsonResponse(responseComment);
-    }
-
-    @AlfrescoTransaction(readOnly = true)
-    @GetMapping(value = "/v1/comments/{space}/{store}/{guid}")
-    public ResponseEntity<?> getComment(@PathVariable String space, @PathVariable String store,
-            @PathVariable String guid) {
-        final NodeRef targetComment = this.createNodeRef(space, store, guid);
-        if (!nodeService.exists(targetComment)) {
-            return writeNotFoundResponse(targetComment);
-        }
-        if (permissionService.hasPermission(targetComment, PermissionService.READ)) {
-            return writeJsonResponse(commentService.getComment(targetComment));
-        } else {
-            throw new AccessDeniedException(String.format("User does not have permission " +
-                    "to read the comment node %s", targetComment.toString()));
-        }
-    }
-
-    @AlfrescoTransaction
-    @PutMapping(value = "/v1/comments/{space}/{store}/{guid}")
-    public ResponseEntity<?> updateComment(@PathVariable String space, @PathVariable String store,
-            @PathVariable String guid, @RequestBody final Comment newComment) {
-        final NodeRef targetComment = this.createNodeRef(space, store, guid);
-        if (!nodeService.exists(targetComment)) {
-            return writeNotFoundResponse(targetComment);
-        }
-        Comment updatedComment = commentService.updateComment(targetComment, newComment.getContent());
-        return writeJsonResponse(updatedComment);
-    }
-
-    @AlfrescoTransaction
-    @DeleteMapping(value = "/v1/comments/{space}/{store}/{guid}")
-    public ResponseEntity<?> deleteComment(@PathVariable String space, @PathVariable String store,
-            @PathVariable String guid) {
-        final NodeRef targetComment = this.createNodeRef(space, store, guid);
-        if (!nodeService.exists(targetComment)) {
-            return writeNotFoundResponse(targetComment);
-        }
-        commentService.deleteComment(targetComment);
-        return writeJsonResponse(String.format("Comment %s deleted", targetComment));
     }
 
     @AlfrescoTransaction(readOnly = true)

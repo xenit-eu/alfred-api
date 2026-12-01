@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Get comment</shortname>
+    <description>Returns a comment</description>
+    <url>/apix/v1/comments/{space}/{store}/{guid}</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction allow="readonly">required</transaction>
+</webscript>
