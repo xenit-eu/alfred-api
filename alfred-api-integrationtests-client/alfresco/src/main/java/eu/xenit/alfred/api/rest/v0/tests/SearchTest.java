@@ -11,6 +11,8 @@ import eu.xenit.alfred.api.search.FacetSearchResult;
 import eu.xenit.alfred.api.search.SearchQueryResult;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+
+import eu.xenit.alfred.api.util.SolrTestHelperImpl;
 import org.alfresco.repo.security.authentication.AuthenticationUtil;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.fluent.Request;
@@ -24,9 +26,16 @@ import org.junit.Test;
  */
 public class SearchTest extends RestV1BaseTest {
 
+    private final SolrTestHelperImpl solrHelper;
+
+    public SearchTest() {
+        solrHelper = getBean(SolrTestHelperImpl.class);
+    }
+
     @Before
-    public void setup() {
+    public void setup() throws InterruptedException {
         AuthenticationUtil.setAdminUserAsFullyAuthenticatedUser();
+        solrHelper.waitForTransactionSync();
     }
 
     @Test

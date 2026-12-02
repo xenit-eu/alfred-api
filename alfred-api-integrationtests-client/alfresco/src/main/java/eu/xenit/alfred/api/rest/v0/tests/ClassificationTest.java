@@ -19,6 +19,8 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+
+import eu.xenit.alfred.api.util.SolrTestHelperImpl;
 import org.alfresco.repo.security.authentication.AuthenticationUtil;
 import org.junit.Before;
 import org.junit.Test;
@@ -33,9 +35,16 @@ public class ClassificationTest extends RestV1BaseTest {
     private static final String GENERAL_CLASSIFIABLE_FULL =
             "{http://www.alfresco.org/model/content/1.0}generalclassifiable";
 
+    private final SolrTestHelperImpl solrHelper;
+
+    public ClassificationTest() {
+        solrHelper = getBean(SolrTestHelperImpl.class);
+    }
+
     @Before
-    public void setup() {
+    public void setup() throws InterruptedException {
         AuthenticationUtil.setAdminUserAsFullyAuthenticatedUser();
+        solrHelper.waitForTransactionSync();
     }
 
     @Test
