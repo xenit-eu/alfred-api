@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Update task</shortname>
+    <description>Applies the changes in the JSON body to the task with the given id; 409 if that fails</description>
+    <url>/apix/tasks/{id}</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction>required</transaction>
+</webscript>

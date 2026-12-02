@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Create node (v2)</shortname>
+    <description>Creates a node, or copies an existing one, under a parent and returns its info</description>
+    <url>/apix/v2/nodes</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction>required</transaction>
+</webscript>

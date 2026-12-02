@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>End task</shortname>
+    <description>Ends the task with the given id by following the given transition</description>
+    <url>/apix/staging/tasks/{id}/end/{transition}</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction>required</transaction>
+</webscript>

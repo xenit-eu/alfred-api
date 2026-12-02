@@ -10,18 +10,6 @@ import eu.xenit.alfred.api.rest.jackson.Jackson2AlfredApiNodeRefSerializer;
 import eu.xenit.alfred.api.rest.jackson.Jackson2AlfredApiQnameDeserializer;
 import eu.xenit.alfred.api.rest.jackson.Jackson2AlfredApiQnameSerializer;
 import eu.xenit.alfred.api.rest.jackson.ObjectMapperFactory;
-import eu.xenit.alfred.api.rest.staging.workflow.WorkflowWebscript;
-import eu.xenit.alfred.api.rest.v0.categories.ClassificationGetWebscript;
-import eu.xenit.alfred.api.rest.v0.dictionary.DictionaryServiceChecksumWebscript;
-import eu.xenit.alfred.api.rest.v0.search.SearchWebScript0;
-import eu.xenit.alfred.api.rest.v1.configuration.ConfigurationWebscript1;
-import eu.xenit.alfred.api.rest.v1.properties.PropertiesWebScript1;
-import eu.xenit.alfred.api.rest.v1.search.SearchWebScript1;
-import eu.xenit.alfred.api.rest.v1.sites.SitesWebscript1;
-import eu.xenit.alfred.api.rest.v1.translation.TranslationsWebscript1;
-import eu.xenit.alfred.api.rest.v1.versionhistory.VersionHistoryWebScript1;
-import eu.xenit.alfred.api.rest.v1.workingcopies.WorkingcopiesWebscript1;
-import eu.xenit.alfred.api.rest.v2.nodes.NodesWebscriptV2;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Arrays;
 import java.util.List;
@@ -44,20 +32,7 @@ import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 @PropertySource(value = {"classpath:application.properties"})
 // should pick up other controllers from the same package by default
 @ComponentScan(basePackages = {"eu.xenit.alfred.api"})
-@EnableAlfrescoMvcAop(basePackageClasses = {
-        ConfigurationWebscript1.class,
-        ClassificationGetWebscript.class,
-        DictionaryServiceChecksumWebscript.class,
-        NodesWebscriptV2.class,
-        PropertiesWebScript1.class,
-        SearchWebScript1.class,
-        SearchWebScript0.class,
-        SitesWebscript1.class,
-        TranslationsWebscript1.class,
-        VersionHistoryWebScript1.class,
-        WorkingcopiesWebscript1.class,
-        WorkflowWebscript.class
-})
+@EnableAlfrescoMvcAop(basePackageClasses = {})
 public class AlfredApiRestServletContext extends DefaultAlfrescoMvcServletContextConfiguration {
 
     private static final Logger log = LoggerFactory.getLogger(AlfredApiRestServletContext.class);

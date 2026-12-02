@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Get workflow definition</shortname>
+    <description>Returns the workflow definition with the given name</description>
+    <url>/apix/workflows/definition/{name}</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction allow="readonly">required</transaction>
+</webscript>

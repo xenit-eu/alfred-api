@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Update workflow</shortname>
+    <description>Applies the changes in the JSON body to the workflow with the given id</description>
+    <url>/apix/workflows/{id}</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction>required</transaction>
+</webscript>

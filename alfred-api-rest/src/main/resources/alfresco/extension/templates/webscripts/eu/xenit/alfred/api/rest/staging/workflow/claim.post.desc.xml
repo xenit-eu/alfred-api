@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Claim task</shortname>
+    <description>Claims the task for the given user, or for the current user when no userName is given</description>
+    <url>/apix/staging/tasks/claim</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction>required</transaction>
+</webscript>
