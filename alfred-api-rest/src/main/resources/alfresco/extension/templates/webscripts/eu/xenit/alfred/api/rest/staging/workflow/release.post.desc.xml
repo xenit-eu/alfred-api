@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Release task</shortname>
+    <description>Releases the claimed task back to its pool</description>
+    <url>/apix/staging/tasks/release</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction>required</transaction>
+</webscript>

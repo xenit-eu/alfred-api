@@ -10,7 +10,6 @@ import eu.xenit.alfred.api.rest.jackson.Jackson2AlfredApiNodeRefSerializer;
 import eu.xenit.alfred.api.rest.jackson.Jackson2AlfredApiQnameDeserializer;
 import eu.xenit.alfred.api.rest.jackson.Jackson2AlfredApiQnameSerializer;
 import eu.xenit.alfred.api.rest.jackson.ObjectMapperFactory;
-import eu.xenit.alfred.api.rest.staging.workflow.WorkflowWebscript;
 import eu.xenit.alfred.api.rest.v1.bulk.BulkWebscript1;
 import eu.xenit.alfred.api.rest.v1.nodes.NodesWebscript1;
 import eu.xenit.alfred.api.rest.v1.temp.WIPWebscript;
@@ -39,7 +38,6 @@ import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 @EnableAlfrescoMvcAop(basePackageClasses = {
         BulkWebscript1.class,
         NodesWebscript1.class,
-        WorkflowWebscript.class,
         WIPWebscript.class
 })
 public class AlfredApiRestServletContext extends DefaultAlfrescoMvcServletContextConfiguration {

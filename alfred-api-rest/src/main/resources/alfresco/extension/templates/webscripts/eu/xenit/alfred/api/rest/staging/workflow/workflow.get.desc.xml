@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Get workflow</shortname>
+    <description>Returns the workflow with the given id</description>
+    <url>/apix/workflows/{id}</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction allow="readonly">required</transaction>
+</webscript>
