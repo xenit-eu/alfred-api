@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Set permission inheritance</shortname>
+    <description>Sets whether a node inherits its parent's permissions</description>
+    <url>/apix/v1/nodes/{space}/{store}/{guid}/acl/inheritFromParent</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction>required</transaction>
+</webscript>

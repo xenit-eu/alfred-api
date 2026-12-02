@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Delete node</shortname>
+    <description>Deletes a node, to the archive unless the permanently parameter is true</description>
+    <url>/apix/v1/nodes/{space}/{store}/{guid}</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction>required</transaction>
+</webscript>

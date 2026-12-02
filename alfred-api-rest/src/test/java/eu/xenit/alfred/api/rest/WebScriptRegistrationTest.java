@@ -107,6 +107,17 @@ class WebScriptRegistrationTest {
                 "eu.xenit.alfred.api.rest.v1.nodes.ContentGetWebScript",
                 "eu.xenit.alfred.api.rest.v1.nodes.NodeInfoPostWebScript",
                 "eu.xenit.alfred.api.rest.v1.nodes.PdfPreviewGetWebScript",
+                "eu.xenit.alfred.api.rest.v1.nodes.MetadataPostWebScript",
+                "eu.xenit.alfred.api.rest.v1.nodes.NodeDeleteWebScript",
+                "eu.xenit.alfred.api.rest.v1.nodes.AssociationsPostWebScript",
+                "eu.xenit.alfred.api.rest.v1.nodes.AssociationsDeleteWebScript",
+                "eu.xenit.alfred.api.rest.v1.nodes.PermissionPostWebScript",
+                "eu.xenit.alfred.api.rest.v1.nodes.PermissionDeleteWebScript",
+                "eu.xenit.alfred.api.rest.v1.nodes.InheritFromParentPostWebScript",
+                "eu.xenit.alfred.api.rest.v1.nodes.AclPutWebScript",
+                "eu.xenit.alfred.api.rest.v1.nodes.NodeCreateWebScript",
+                "eu.xenit.alfred.api.rest.v1.nodes.ParentPutWebScript",
+                "eu.xenit.alfred.api.rest.v1.nodes.ContentDeleteWebScript",
                 "eu.xenit.alfred.api.rest.v1.nodes.UploadWebscript",
                 "eu.xenit.alfred.api.rest.v1.nodes.SetNodeContentWebscript")) {
             assertTrue(discovered.contains(expected), "Expected to discover " + expected + " in " + discovered);

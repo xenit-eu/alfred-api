@@ -1,5 +1,8 @@
 package eu.xenit.alfred.api.rest.v1.tests;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+
 import eu.xenit.alfred.api.data.NodeRef;
 import eu.xenit.alfred.api.data.QName;
 import eu.xenit.alfred.api.exceptions.FileExistsException;
@@ -121,12 +124,23 @@ public class CreateNodeTest extends NodesBaseTest {
     }
 
     @Test
+    public void testCreateWithoutTypeIsA500AndCreatesNothing() throws IOException {
+        String name = "noTypeRegression";
+        RestCall.Result result = RestCall.post(getSimpleNodesUrl(), ContentType.APPLICATION_JSON,
+                String.format("{\"parent\":\"%s\",\"name\":\"%s\"}", parentTestFolder, name));
+
+        assertEquals(500, result.status());
+        assertNull(transactionHelper.doInTransaction(() -> serviceRegistry.getNodeService()
+                .getChildByName(c.alfresco(parentTestFolder), ContentModel.ASSOC_CONTAINS, name), true, true));
+    }
+
+    @Test
     public void testCreateDuplicateNameMessage() throws IOException {
         String request = String.format("{\"parent\":\"%s\",\"name\":\"duplicateMessage\",\"type\":\"%s\"}",
                 parentTestFolder, ContentModel.TYPE_CONTENT);
         RestCall.assertJson(RestCall.post(getSimpleNodesUrl(), ContentType.APPLICATION_JSON, request));
 
-        RestCall.assertText(RestCall.post(getSimpleNodesUrl(), ContentType.APPLICATION_JSON, request), 400,
+        RestCall.assertUtf8Text(RestCall.post(getSimpleNodesUrl(), ContentType.APPLICATION_JSON, request), 400,
                 "A file with name 'duplicateMessage' already exists at " + parentTestFolder
                         + "\nThe source node is null\n" + FileExistsException.class.getName());
     }

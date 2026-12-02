@@ -258,9 +258,9 @@ public class MetadataTest extends RestV1BaseTest {
     @Test
     public void testDeleteNodeResponses() throws IOException {
         NodeRef file = init().get(RestV1BaseTest.TESTFILE_NAME);
-        RestCall.assertText(RestCall.delete(makeNodesUrl(MISSING_NODE, "", "admin", "admin")), 404,
+        RestCall.assertUtf8Text(RestCall.delete(makeNodesUrl(MISSING_NODE, "", "admin", "admin")), 404,
                 "Failed to delete node, node does not exist: " + MISSING_NODE);
-        RestCall.assertText(RestCall.delete(makeNodesUrl(file, "", "admin", "admin")), 200, "Node deleted.");
+        RestCall.assertUtf8Text(RestCall.delete(makeNodesUrl(file, "", "admin", "admin")), 200, "Node deleted.");
     }
 
     @After

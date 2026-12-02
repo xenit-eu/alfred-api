@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Delete content</shortname>
+    <description>Removes the content of a node</description>
+    <url>/apix/v1/nodes/{space}/{store}/{guid}/content</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction>required</transaction>
+</webscript>

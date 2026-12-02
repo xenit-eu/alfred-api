@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Remove association</shortname>
+    <description>Removes the peer association given by the target and type parameters</description>
+    <url>/apix/v1/nodes/{space}/{store}/{guid}/associations</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction>required</transaction>
+</webscript>
