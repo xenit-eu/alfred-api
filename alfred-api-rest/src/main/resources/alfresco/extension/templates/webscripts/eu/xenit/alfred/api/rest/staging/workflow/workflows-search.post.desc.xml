@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Search workflows</shortname>
+    <description>Searches workflows with the query in the JSON body</description>
+    <url>/apix/workflows/search</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction>required</transaction>
+</webscript>

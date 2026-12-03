@@ -10,16 +10,14 @@ import eu.xenit.alfred.api.alfresco.metadata.NodeService;
 import eu.xenit.alfred.api.comments.Comment;
 import eu.xenit.alfred.api.comments.ICommentService;
 import eu.xenit.alfred.api.data.NodeRef;
+import eu.xenit.alfred.api.rest.RestCall;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.util.HashMap;
 import org.alfresco.repo.forum.CommentService;
 import org.alfresco.repo.security.authentication.AuthenticationUtil;
 import org.apache.commons.httpclient.HttpStatus;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.fluent.Request;
 import org.apache.http.client.methods.CloseableHttpResponse;
-import org.apache.http.client.methods.HttpDelete;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.client.methods.HttpPut;
@@ -44,6 +42,8 @@ public class CommentsTest extends RestV1BaseTest {
     private static final String COMMENTNODE_NORIGHTS = "testComment_noRights";
     private static final String SKIPCOUNT = "skipcount";
     private static final String PAGESIZE = "pagesize";
+    private static final NodeRef MISSING_NODE = new NodeRef("workspace://SpacesStore/00000000-0000-0000-0000-000000000000");
+    private static final String NOT_AUTHORISED = "Not authorised to execute this operation";
 
     private final CommentService alfrescoCommentService;
     private final ICommentService commentService;
@@ -177,13 +177,9 @@ public class CommentsTest extends RestV1BaseTest {
         HashMap<String, NodeRef> initializedRefs = init();
         String url = makeCommentsUrl(initializedRefs.get(COMMENTNODE1), "admin", "admin");
 
-        HttpDelete req = new HttpDelete(url);
-        final CloseableHttpClient checkoutHttpclient = HttpClients.createDefault();
-
-        try (CloseableHttpResponse response = checkoutHttpclient.execute(req)) {
-            EntityUtils.toString(response.getEntity());
-            assertEquals(HttpStatus.SC_OK, response.getStatusLine().getStatusCode());
-        }
+        // A plain-text message, not JSON.
+        RestCall.assertUtf8Text(RestCall.delete(url), HttpStatus.SC_OK,
+                "Comment " + initializedRefs.get(COMMENTNODE1) + " deleted");
 
         // Alfresco Cache is lagging behind...
         Thread.sleep(2000);
@@ -203,20 +199,17 @@ public class CommentsTest extends RestV1BaseTest {
         URIBuilder builder = new URIBuilder(url);
         builder.addParameter(PAGESIZE, "10");
         builder.addParameter(SKIPCOUNT, "0");
-        HttpResponse httpResponse = Request.Get(builder.build()).execute().returnResponse();
-        assertEquals(403, httpResponse.getStatusLine().getStatusCode());
+        RestCall.assertUtf8Text(RestCall.get(builder.build().toString()), 403, NOT_AUTHORISED);
     }
 
     @Test
     public void testGetCommentsNotFound() throws IOException, URISyntaxException {
-        HashMap<String, NodeRef> initializedRefs = init();
-        String url = makeNodesUrl(new NodeRef("workspace://SpacesStore/00000000-0000-0000-0000-000000000000"),
-                "/comments", "admin", "admin");
+        init();
+        String url = makeNodesUrl(MISSING_NODE, "/comments", "admin", "admin");
         URIBuilder builder = new URIBuilder(url);
         builder.addParameter(PAGESIZE, "10");
         builder.addParameter(SKIPCOUNT, "0");
-        HttpResponse httpResponse = Request.Get(builder.build()).execute().returnResponse();
-        assertEquals(404, httpResponse.getStatusLine().getStatusCode());
+        RestCall.assertUtf8Text(RestCall.get(builder.build().toString()), 404, "Node Not Found: " + MISSING_NODE);
     }
 
     @Test
@@ -239,4 +232,51 @@ public class CommentsTest extends RestV1BaseTest {
         assertTrue(nodeService.exists(new NodeRef(comment.get("id").textValue())));
     }
 
+    @Test
+    public void testCommentsOfAMissingNodeAreNotFound() throws IOException {
+        init();
+        String notFound = "Node Not Found: " + MISSING_NODE;
+        String commentUrl = makeCommentsUrl(MISSING_NODE, "admin", "admin");
+        String newComment = "{\"content\":\"new content\"}";
+
+        RestCall.assertUtf8Text(RestCall.post(makeNodesUrl(MISSING_NODE, "/comments", "admin", "admin"),
+                ContentType.APPLICATION_JSON, newComment), 404, notFound);
+        RestCall.assertUtf8Text(RestCall.get(commentUrl), 404, notFound);
+        RestCall.assertUtf8Text(RestCall.put(commentUrl, ContentType.APPLICATION_JSON, newComment), 404, notFound);
+        RestCall.assertUtf8Text(RestCall.delete(commentUrl), 404, notFound);
+    }
+
+    @Test
+    public void testGetCommentAccessDenied() throws IOException {
+        HashMap<String, NodeRef> initializedRefs = init();
+        RestCall.assertUtf8Text(RestCall.get(makeCommentsUrl(initializedRefs.get(COMMENTNODE_NORIGHTS),
+                USERWITHOUTRIGHTS, USERWITHOUTRIGHTS)), 403, NOT_AUTHORISED);
+    }
+
+    @Test
+    public void testGetCommentsReturnsTheFirstTenByDefault() throws IOException {
+        HashMap<String, NodeRef> initializedRefs = init(); // adds one comment
+        NodeRef file = initializedRefs.get(TESTFILE_NAME);
+        transactionHelper.doInTransaction(() -> {
+            for (int i = 0; i < 10; i++) {
+                commentService.addNewComment(file, "comment " + i);
+            }
+            return null;
+        }, false, true);
+
+        JsonNode conversation = RestCall.assertJson(RestCall.get(makeNodesUrl(file, "/comments", "admin", "admin")));
+        assertEquals(10, conversation.get("comments").size());
+        assertTrue(conversation.get("hasMore").asBoolean());
+    }
+
+    @Test
+    public void testCommentContentIsUtf8() throws IOException {
+        HashMap<String, NodeRef> initializedRefs = init();
+        String content = "Україна – Empfänger";
+
+        JsonNode comment = RestCall.assertJson(RestCall.post(
+                makeNodesUrl(initializedRefs.get(TESTFILE_NAME), "/comments", "admin", "admin"),
+                ContentType.APPLICATION_JSON, "{\"content\":\"" + content + "\"}"));
+        assertEquals(content, comment.get("content").asText());
+    }
 }

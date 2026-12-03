@@ -6,6 +6,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import eu.xenit.alfred.api.data.NodeRef;
+import eu.xenit.alfred.api.rest.RestCall;
 import java.io.IOException;
 import java.util.HashMap;
 import org.alfresco.repo.security.authentication.AuthenticationUtil;
@@ -206,6 +207,13 @@ public class PermissionsTest extends RestV1BaseTest {
                         .returnResponse()
                         .getStatusLine()
                         .getStatusCode());
+    }
+
+    @Test
+    public void testSetAclsWithoutOwnAccessListIsAnEmpty400() throws IOException {
+        NodeRef file = init().get(RestV1BaseTest.TESTFILE_NAME);
+        RestCall.assertEmpty(RestCall.put(makeNodesUrl(file, "/acl", "admin", "admin"), ContentType.APPLICATION_JSON,
+                "{\"inheritFromParent\":true}"), 400);
     }
 
     @After

@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Get info of several nodes</shortname>
+    <description>Returns the info of the given nodes; nodes that do not exist or are not readable are left out</description>
+    <url>/apix/v1/nodes/nodeInfo</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction allow="readonly">required</transaction>
+</webscript>

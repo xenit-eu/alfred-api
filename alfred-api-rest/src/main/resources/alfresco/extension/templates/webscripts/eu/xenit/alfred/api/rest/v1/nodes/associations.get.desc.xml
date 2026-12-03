@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Get associations</shortname>
+    <description>Returns the associations of a node</description>
+    <url>/apix/v1/nodes/{space}/{store}/{guid}/associations</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction allow="readonly">required</transaction>
+</webscript>

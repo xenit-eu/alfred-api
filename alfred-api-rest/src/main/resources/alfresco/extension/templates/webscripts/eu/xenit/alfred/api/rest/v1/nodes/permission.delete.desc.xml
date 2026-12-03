@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Delete permission</shortname>
+    <description>Removes a permission on a node from an authority</description>
+    <url>/apix/v1/nodes/{space}/{store}/{guid}/permissions/authority/{authority}/permission/{permission}</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction>required</transaction>
+</webscript>

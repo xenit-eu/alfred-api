@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Get my sites</shortname>
+    <description>Returns the sites of the current user, each with the node info of the site node</description>
+    <url>/apix/v1/sites/mySites?retrieveMetadata={retrieveMetadata?}&amp;retrievePath={retrievePath?}&amp;retrievePermissions={retrievePermissions?}&amp;retrieveChildAssocs={retrieveChildAssocs?}&amp;retrieveParentAssocs={retrieveParentAssocs?}&amp;retrieveTargetAssocs={retrieveTargetAssocs?}&amp;retrieveSourceAssocs={retrieveSourceAssocs?}</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction allow="readonly">required</transaction>
+</webscript>

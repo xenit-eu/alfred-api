@@ -295,9 +295,6 @@ public class IntermediateResponse implements HttpServletResponse {
                 buf.append("; SameSite=").append(intermediateCookie.getSameSite());
             }
         }
-        if (StringUtils.hasText(cookie.getComment())) {
-            buf.append("; Comment=").append(cookie.getComment());
-        }
         return buf.toString();
     }
 

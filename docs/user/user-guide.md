@@ -738,13 +738,12 @@ Currently Alfred API supports the following Alfresco versions:
 * 23.4
 * 25.1
 
-Alfred API depends on the [Alfresco MVC framework](https://github.com/dgradecak/alfresco-mvc) version `9.0.0`.
-Installation depends on the tools that you use to build and install, but below are examples of a few common ways.
-Further details can be found on its [README](https://github.com/dgradecak/alfresco-mvc/blob/master/README.md).
+Alfred API is distributed as an AMP.
 
 (Note that previous versions of Alfred API needed
-[Dynamic Extensions For Alfresco](https://github.com/xenit-eu/dynamic-extensions-for-alfresco).
-Since version 5.0.0, however, Dynamic Extensions is no longer needed.)
+[Dynamic Extensions For Alfresco](https://github.com/xenit-eu/dynamic-extensions-for-alfresco), and versions before
+6.1.3 needed the [Alfresco MVC framework](https://github.com/dgradecak/alfresco-mvc). Neither is needed any more; the
+Alfresco MVC JARs can be removed from installations that only added them for Alfred API.)
 
 
 ### Install with Gradle
@@ -753,22 +752,10 @@ An example when using Gradle and the
 [Alfresco Docker Gradle plugin](https://github.com/xenit-eu/alfresco-docker-gradle-plugin/blob/master/docs/02-plugin-docker-alfresco.md)
 is:
 ```groovy
-alfrescoSM group: 'com.gradecak.alfresco-mvc', name: 'alfresco-mvc-rest', version: '9.0.0'
-alfrescoSM group: 'com.gradecak.alfresco-mvc', name: 'alfresco-mvc-aop', version: '9.0.0'
-alfrescoAmp group: 'eu.xenit.alfred.api', name: 'alfred-api-231', version: '6.0.0'
+alfrescoAmp group: 'eu.xenit.alfred.api', name: 'alfred-api-231', version: '6.1.3'
 ```
-Note above example also installs Alfred API as AMP.
 
-### Install manually
-
-If you install your Alfresco manually, you can download the JARs directly from
-[Maven Central](https://search.maven.org/search?q=g:com.gradecak.alfresco-mvc)
-and place them on your Tomcat's classpath.
-
-```bash
-cp alfresco-mvc-aop-9.0.0.jar /usr/local/tomcat/shared/lib/
-cp alfresco-mvc-rest-9.0.0.jar /usr/local/tomcat/shared/lib/
-```
+To install the AMP manually, see the Artifacts section below.
 
 
 ## Artifacts

@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Create association</shortname>
+    <description>Creates a peer association from a node to a target</description>
+    <url>/apix/v1/nodes/{space}/{store}/{guid}/associations</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction>required</transaction>
+</webscript>

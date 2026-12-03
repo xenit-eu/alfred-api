@@ -3,11 +3,14 @@ package eu.xenit.alfred.api.rest.v1.tests;
 import static org.junit.Assert.assertEquals;
 
 import eu.xenit.alfred.api.data.NodeRef;
+import eu.xenit.alfred.api.exceptions.FileExistsException;
 import eu.xenit.alfred.api.node.ChildParentAssociation;
 import eu.xenit.alfred.api.node.INodeService;
+import eu.xenit.alfred.api.rest.RestCall;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
+import org.alfresco.model.ContentModel;
 import org.alfresco.repo.security.authentication.AuthenticationUtil;
 import org.alfresco.repo.transaction.RetryingTransactionHelper;
 import org.apache.http.client.methods.CloseableHttpResponse;
@@ -108,6 +111,23 @@ public class MoveNodeTest extends RestV1BaseTest {
         try (CloseableHttpResponse httpResponse = httpClient.execute(httpPut)) {
             assertEquals(403, httpResponse.getStatusLine().getStatusCode());
         }
+    }
+
+    @Test
+    public void testMoveToAFolderWithTheSameNameIsA400() throws IOException {
+        HashMap<String, NodeRef> nodes = init();
+        NodeRef file = nodes.get(RestV1BaseTest.TESTFILE_NAME);
+        NodeRef originalFolder = nodeService.getParentAssociations(file).get(0).getTarget();
+        NodeRef otherFolder = nodeService.getParentAssociations(nodes.get(RestV1BaseTest.TESTFILE2_NAME)).get(0)
+                .getTarget();
+        transactionHelper.doInTransaction(() -> createTestNode(c.alfresco(otherFolder), RestV1BaseTest.TESTFILE_NAME,
+                ContentModel.TYPE_CONTENT), false, true);
+
+        RestCall.assertUtf8Text(RestCall.put(makeNodesUrl(file, "/parent", "admin", "admin"),
+                ContentType.APPLICATION_JSON, "{\"parent\":\"" + otherFolder + "\"}"), 400,
+                "A file with name '" + RestV1BaseTest.TESTFILE_NAME + "' already exists at " + otherFolder
+                        + "\nThe source node is " + file + "\n" + FileExistsException.class.getName());
+        assertEquals(originalFolder, nodeService.getParentAssociations(file).get(0).getTarget());
     }
 
     @After

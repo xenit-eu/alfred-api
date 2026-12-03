@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Set ACL</shortname>
+    <description>Replaces the access control list of a node</description>
+    <url>/apix/v1/nodes/{space}/{store}/{guid}/acl</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction>required</transaction>
+</webscript>

@@ -1,11 +1,14 @@
 package eu.xenit.alfred.api.rest.staging.tests;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.Serializable;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -22,6 +25,8 @@ import org.alfresco.service.cmr.workflow.WorkflowService;
 import org.alfresco.service.cmr.workflow.WorkflowTask;
 import org.alfresco.service.cmr.workflow.WorkflowTaskDefinition;
 import org.alfresco.service.namespace.QName;
+import org.apache.http.HttpResponse;
+import org.apache.http.client.fluent.Request;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.entity.ContentType;
@@ -171,6 +176,34 @@ public class WorkflowTest extends StagingBaseTest {
             logger.debug(" Result: " + jsonString + " ");
             assertEquals(200, response.getStatusLine().getStatusCode());
         }
+    }
+
+    @Test
+    public void testGetDefinitionsWithExclude() throws IOException {
+        String url = createAlfredApiUrl("/workflows/definitions?exclude=%s",
+                "activiti$activitiReviewPooled,activiti$activitiAdhoc");
+
+        HttpResponse response = Request.Get(url).execute().returnResponse();
+        String body = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
+
+        assertEquals(body, 200, response.getStatusLine().getStatusCode());
+        List<String> names = new ArrayList<>();
+        new ObjectMapper().readTree(body).get("data").forEach(definition -> names.add(definition.get("name").asText()));
+        assertTrue(body, names.contains("activiti$activitiReview"));
+        assertFalse(body, names.contains("activiti$activitiReviewPooled"));
+        assertFalse(body, names.contains("activiti$activitiAdhoc"));
+    }
+
+    @Test
+    public void testGetDefinitionByName() throws IOException {
+        // Unversioned URL; must not be routed to GET /apix/workflows/{id}.
+        String url = makeAlfrescoBaseurlAdmin() + "/apix/workflows/definition/activiti$activitiReviewPooled";
+
+        HttpResponse response = Request.Get(url).execute().returnResponse();
+        String body = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
+
+        assertEquals(body, 200, response.getStatusLine().getStatusCode());
+        assertEquals(body, "activiti$activitiReviewPooled", new ObjectMapper().readTree(body).get("name").asText());
     }
 
     @After

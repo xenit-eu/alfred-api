@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Generate workflows</shortname>
+    <description>Generates the given amount of test workflows for the given user</description>
+    <url>/apix/staging/workflows/generate/{amount}/{username}</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction allow="readonly">required</transaction>
+</webscript>

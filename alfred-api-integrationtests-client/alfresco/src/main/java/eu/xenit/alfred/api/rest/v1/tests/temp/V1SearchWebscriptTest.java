@@ -57,4 +57,21 @@ public class V1SearchWebscriptTest extends RestV1BaseTest {
         Assert.assertNotEquals(0L, result.getTotalResultCount());
     }
 
+    @Test
+    public void testSearchOrderedOnMultivaluePropertyIs400() throws IOException {
+        HttpPost post = new HttpPost(makeAlfrescoBaseurl("admin", "admin") + "/apix/v1/search");
+        post.setEntity(new StringEntity(json(
+                "{ 'query': { 'type': 'cm:content' }, "
+                        + "'orderBy': [ { 'property': 'cm:taggable', 'order': 'ascending' } ] }"),
+                ContentType.APPLICATION_JSON));
+
+        try (CloseableHttpClient client = HttpClients.createDefault();
+                CloseableHttpResponse response = client.execute(post)) {
+            String body = EntityUtils.toString(response.getEntity());
+            Assert.assertEquals(body, 400, response.getStatusLine().getStatusCode());
+            Assert.assertTrue(response.getFirstHeader("Content-Type").getValue().startsWith("text/plain"));
+            Assert.assertTrue(body, body.contains("cm:taggable") || body.contains("taggable"));
+        }
+    }
+
 }

@@ -5,8 +5,11 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import eu.xenit.alfred.api.data.NodeRef;
+import eu.xenit.alfred.api.rest.RestCall;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import org.alfresco.model.ContentModel;
 import org.alfresco.repo.node.archive.NodeArchiveService;
@@ -35,6 +38,9 @@ import org.slf4j.LoggerFactory;
  * Created by kenneth on 14.03.16.
  */
 public class MetadataTest extends RestV1BaseTest {
+
+    private static final NodeRef MISSING_NODE = new NodeRef(
+            "workspace://SpacesStore/00000000-0000-0000-0000-000000000000");
 
     private final static Logger logger = LoggerFactory.getLogger(MetadataTest.class);
 
@@ -67,6 +73,18 @@ public class MetadataTest extends RestV1BaseTest {
 
         logger.debug(EntityUtils.toString(httpResponse.getEntity()));
         assertEquals(200, httpResponse.getStatusLine().getStatusCode());
+    }
+
+    @Test
+    public void testMetadataPostDecodesTheDeclaredRequestCharset() throws IOException {
+        NodeRef file = init().get(RestV1BaseTest.TESTFILE_NAME);
+        String title = "Café";
+        // The body is encoded as ISO-8859-1 and declared as such in the Content-Type header.
+        JsonNode metadata = RestCall.assertJson(RestCall.post(makeNodesUrl(file, "/metadata", "admin", "admin"),
+                ContentType.create("application/json", StandardCharsets.ISO_8859_1),
+                "{\"propertiesToSet\":{\"" + ContentModel.PROP_TITLE + "\":[\"" + title + "\"]}}"));
+
+        assertEquals(title, metadata.get("properties").get(ContentModel.PROP_TITLE.toString()).get(0).asText());
     }
 
     @Test
@@ -228,6 +246,35 @@ public class MetadataTest extends RestV1BaseTest {
 
         logger.debug(EntityUtils.toString(httpResponse.getEntity()));
         assertEquals(200, httpResponse.getStatusLine().getStatusCode());
+    }
+
+    @Test
+    public void testSetMetadataOfAMissingNodeIsAnEmpty200() throws IOException {
+        init();
+        // Legacy: the service's null result is not turned into a 404.
+        RestCall.assertEmpty(RestCall.post(makeNodesUrl(MISSING_NODE, "/metadata", "admin", "admin"),
+                ContentType.APPLICATION_JSON, "{}"), 200);
+    }
+
+    @Test
+    public void testAFailedMetadataUpdateIsRolledBack() throws IOException {
+        NodeRef file = init().get(RestV1BaseTest.TESTFILE_NAME);
+        // cm:titled is added first; removing the system aspect sys:pendingDelete then fails.
+        String changes = String.format("{\"aspectsToAdd\":[\"%s\"],\"aspectsToRemove\":[\"%s\"]}",
+                ContentModel.ASPECT_TITLED, ContentModel.ASPECT_PENDING_DELETE);
+
+        assertEquals(500, RestCall.post(makeNodesUrl(file, "/metadata", "admin", "admin"),
+                ContentType.APPLICATION_JSON, changes).status());
+        assertFalse(transactionHelper.doInTransaction(() -> serviceRegistry.getNodeService()
+                .hasAspect(c.alfresco(file), ContentModel.ASPECT_TITLED), true, true));
+    }
+
+    @Test
+    public void testDeleteNodeResponses() throws IOException {
+        NodeRef file = init().get(RestV1BaseTest.TESTFILE_NAME);
+        RestCall.assertUtf8Text(RestCall.delete(makeNodesUrl(MISSING_NODE, "", "admin", "admin")), 404,
+                "Failed to delete node, node does not exist: " + MISSING_NODE);
+        RestCall.assertUtf8Text(RestCall.delete(makeNodesUrl(file, "", "admin", "admin")), 200, "Node deleted.");
     }
 
     @After

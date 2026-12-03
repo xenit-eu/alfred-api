@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Get PDF preview</shortname>
+    <description>Not implemented: always responds with 501</description>
+    <url>/apix/v1/nodes/{space}/{store}/{guid}/content/previews/pdf</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction allow="readonly">required</transaction>
+</webscript>

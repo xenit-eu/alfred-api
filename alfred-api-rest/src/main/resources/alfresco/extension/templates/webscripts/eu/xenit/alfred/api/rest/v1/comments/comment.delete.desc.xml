@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Delete comment</shortname>
+    <description>Deletes a comment</description>
+    <url>/apix/v1/comments/{space}/{store}/{guid}</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction>required</transaction>
+</webscript>

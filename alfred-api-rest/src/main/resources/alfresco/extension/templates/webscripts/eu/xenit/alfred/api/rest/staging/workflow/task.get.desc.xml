@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Get task</shortname>
+    <description>Looks up the task with the given id; answers with an empty 200</description>
+    <url>/apix/tasks/{id}</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction allow="readonly">required</transaction>
+</webscript>

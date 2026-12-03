@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Get ancestors</shortname>
+    <description>Returns the ancestors of a node, up to the optional root parameter</description>
+    <url>/apix/v1/nodes/{space}/{store}/{guid}/ancestors</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction allow="readonly">required</transaction>
+</webscript>

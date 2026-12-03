@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>List workflow definitions</shortname>
+    <description>Lists all workflow definitions, except those whose name is listed in the exclude parameter (repeated or comma-separated)</description>
+    <url>/apix/staging/workflows/definitions?exclude={exclude?}</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction allow="readonly">required</transaction>
+</webscript>

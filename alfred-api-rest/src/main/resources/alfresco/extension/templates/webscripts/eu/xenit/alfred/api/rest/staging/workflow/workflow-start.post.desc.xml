@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Start workflow</shortname>
+    <description>Starts a workflow of the definition with the given id, with the variables in the JSON body</description>
+    <url>/apix/workflows/{id}/start</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction>required</transaction>
+</webscript>

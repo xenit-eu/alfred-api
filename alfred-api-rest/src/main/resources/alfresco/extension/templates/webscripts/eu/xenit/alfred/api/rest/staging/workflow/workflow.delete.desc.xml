@@ -1,0 +1,8 @@
+<webscript>
+    <shortname>Cancel workflow</shortname>
+    <description>Cancels the workflow with the given id</description>
+    <url>/apix/workflows/{id}</url>
+    <authentication>user</authentication>
+    <format default="json">argument</format>
+    <transaction>required</transaction>
+</webscript>
