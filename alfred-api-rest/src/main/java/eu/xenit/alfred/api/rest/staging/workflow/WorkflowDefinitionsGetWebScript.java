@@ -1,5 +1,6 @@
 package eu.xenit.alfred.api.rest.staging.workflow;
 
+import eu.xenit.alfred.api.rest.webscript.JsonResponses;
 import eu.xenit.alfred.api.workflow.IWorkflowService;
 import eu.xenit.alfred.api.workflow.model.WorkflowDefinition;
 import eu.xenit.alfred.api.workflow.model.WorkflowDefinitionList;
@@ -9,7 +10,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.extensions.webscripts.AbstractWebScript;
 import org.springframework.extensions.webscripts.WebScriptRequest;
 import org.springframework.extensions.webscripts.WebScriptResponse;
@@ -21,7 +21,7 @@ public class WorkflowDefinitionsGetWebScript extends AbstractWebScript {
 
     private final IWorkflowService workflowService;
 
-    public WorkflowDefinitionsGetWebScript(@Qualifier(WorkflowRequests.WORKFLOW_SERVICE) IWorkflowService workflowService) {
+    public WorkflowDefinitionsGetWebScript(IWorkflowService workflowService) {
         this.workflowService = workflowService;
     }
 
@@ -34,7 +34,7 @@ public class WorkflowDefinitionsGetWebScript extends AbstractWebScript {
             definitions.removeIf(workflowDefinition -> exclude.contains(workflowDefinition.name));
         }
 
-        WorkflowRequests.writeJsonOrEmpty(res, new WorkflowDefinitionList(definitions));
+        JsonResponses.writeJsonOrEmpty(res, new WorkflowDefinitionList(definitions));
     }
 
     /**

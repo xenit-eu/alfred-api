@@ -2,6 +2,7 @@ package eu.xenit.alfred.api.rest.v1.people;
 
 import eu.xenit.alfred.api.people.IPeopleService;
 import eu.xenit.alfred.api.rest.people.PersonResponses;
+import eu.xenit.alfred.api.rest.webscript.WebScriptRequests;
 import java.io.IOException;
 import org.springframework.extensions.webscripts.AbstractWebScript;
 import org.springframework.extensions.webscripts.WebScriptRequest;
@@ -22,6 +23,6 @@ public class PersonByNodeRefWebScript extends AbstractWebScript {
 
     @Override
     public void execute(WebScriptRequest req, WebScriptResponse res) throws IOException {
-        PersonResponses.writePerson(res, () -> peopleService.GetPerson(PersonResponses.nodeRef(req)));
+        PersonResponses.writePerson(res, () -> peopleService.GetPerson(WebScriptRequests.nodeRef(req)));
     }
 }

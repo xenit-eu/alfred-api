@@ -1,6 +1,7 @@
 package eu.xenit.alfred.api.rest.v1.versionhistory;
 
 import eu.xenit.alfred.api.rest.webscript.JsonResponses;
+import eu.xenit.alfred.api.rest.webscript.WebScriptRequests;
 import eu.xenit.alfred.api.versionhistory.IVersionHistoryService;
 import java.io.IOException;
 import org.springframework.extensions.webscripts.AbstractWebScript;
@@ -19,6 +20,6 @@ public class RootVersionGetWebScript extends AbstractWebScript {
 
     @Override
     public void execute(WebScriptRequest req, WebScriptResponse res) throws IOException {
-        JsonResponses.writeJson(res, versionHistoryService.getRootVersion(VersionHistoryRequests.nodeRef(req)));
+        JsonResponses.writeJson(res, versionHistoryService.getRootVersion(WebScriptRequests.nodeRef(req)));
     }
 }

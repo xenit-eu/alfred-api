@@ -2,6 +2,8 @@ package eu.xenit.alfred.api.rest.v1.nodes;
 
 import eu.xenit.alfred.api.data.NodeRef;
 import eu.xenit.alfred.api.node.INodeService;
+import eu.xenit.alfred.api.rest.webscript.WebScriptRequests;
+import java.io.IOException;
 import org.alfresco.repo.security.permissions.AccessDeniedException;
 import org.alfresco.repo.transaction.RetryingTransactionHelper;
 import org.alfresco.service.ServiceRegistry;
@@ -15,8 +17,6 @@ import org.springframework.extensions.webscripts.WebScriptResponse;
 import org.springframework.extensions.webscripts.servlet.FormData;
 import org.springframework.stereotype.Component;
 
-import java.io.IOException;
-
 @Component("webscript.eu.xenit.alfred.api.rest.v1.nodes.set-content.put")
 public class SetNodeContentWebscript extends AbstractWebScript {
     private final static Logger logger = LoggerFactory.getLogger(SetNodeContentWebscript.class);
@@ -26,8 +26,7 @@ public class SetNodeContentWebscript extends AbstractWebScript {
 
     private final INodeService nodeService;
 
-    public SetNodeContentWebscript(@Qualifier("ServiceRegistry") ServiceRegistry serviceRegistry,
-                                   INodeService nodeService) {
+    public SetNodeContentWebscript(@Qualifier("ServiceRegistry") ServiceRegistry serviceRegistry, INodeService nodeService) {
         this.serviceRegistry = serviceRegistry;
         this.nodeService = nodeService;
     }
@@ -35,19 +34,14 @@ public class SetNodeContentWebscript extends AbstractWebScript {
     @Override
     public void execute(WebScriptRequest req, WebScriptResponse res) throws IOException {
 
-        String space = req.getServiceMatch().getTemplateVars().get("space");
-        String store = req.getServiceMatch().getTemplateVars().get("store");
-        String guid = req.getServiceMatch().getTemplateVars().get("guid");
-
-        NodeRef finalDestination = new NodeRef(space, store, guid);
+        NodeRef finalDestination = WebScriptRequests.nodeRef(req);
 
         FormData.FormField file = getFile((FormData) req.parseContent());
 
         try {
             RetryingTransactionHelper transactionHelper = serviceRegistry.getRetryingTransactionHelper();
             transactionHelper.doInTransaction(() -> {
-                nodeService
-                        .setContent(finalDestination, file.getInputStream(), file.getFilename());
+                nodeService.setContent(finalDestination, file.getInputStream(), file.getFilename());
                 return null;
             }, false, true);
             res.setStatus(Status.STATUS_OK);

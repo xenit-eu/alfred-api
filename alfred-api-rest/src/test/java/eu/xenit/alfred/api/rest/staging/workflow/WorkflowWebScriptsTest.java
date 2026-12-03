@@ -99,7 +99,7 @@ class WorkflowWebScriptsTest {
         return req;
     }
 
-    private static WebScriptRequest jsonRequest(String body) throws IOException {
+    private static WebScriptRequest jsonRequest(String body) {
         WebScriptRequest req = mock(WebScriptRequest.class);
         when(req.getContentType()).thenReturn("application/json");
         Content content = mock(Content.class);

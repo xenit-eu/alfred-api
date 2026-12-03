@@ -3,7 +3,8 @@ package eu.xenit.alfred.api.rest.v1.versionhistory;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.xenit.alfred.api.data.QName;
 import eu.xenit.alfred.api.rest.jackson.ObjectMapperFactory;
-import eu.xenit.alfred.api.rest.webscript.JsonResponses;
+import eu.xenit.alfred.api.rest.webscript.TextResponses;
+import eu.xenit.alfred.api.rest.webscript.WebScriptRequests;
 import eu.xenit.alfred.api.versionhistory.IVersionHistoryService;
 import java.io.IOException;
 import java.io.Serializable;
@@ -48,11 +49,11 @@ public class VersionHistoryPutWebScript extends AbstractWebScript {
                 versionProperties.put(PROP_INITIAL_VERSION, versionOptions.getInitialVersion());
             }
         }
-        versionHistoryService.ensureVersioningEnabled(VersionHistoryRequests.nodeRef(req), versionProperties);
-        JsonResponses.writeEmpty(res);
+        versionHistoryService.ensureVersioningEnabled(WebScriptRequests.nodeRef(req), versionProperties);
+        TextResponses.writeEmpty(res);
     }
 
-    /** The body is optional, like {@code @RequestBody(required = false)} in the MVC implementation. */
+    /** The body is optional. */
     private VersionOptions readVersionOptions(WebScriptRequest req) throws IOException {
         Content content = req.getContent();
         String body = content == null ? null : content.getContent();

@@ -2,6 +2,7 @@ package eu.xenit.alfred.api.rest.v2.groups;
 
 import eu.xenit.alfred.api.people.IPeopleService;
 import eu.xenit.alfred.api.rest.webscript.TextResponses;
+import eu.xenit.alfred.api.rest.webscript.WebScriptRequests;
 import java.io.IOException;
 import java.util.List;
 import org.slf4j.Logger;
@@ -25,7 +26,7 @@ final class GroupWebScriptSupport {
 
     /** The group identifier, including its GROUP_ prefix. */
     static String groupName(WebScriptRequest req) {
-        return req.getServiceMatch().getTemplateVars().get("name");
+        return WebScriptRequests.templateVar(req, "name");
     }
 
     /**

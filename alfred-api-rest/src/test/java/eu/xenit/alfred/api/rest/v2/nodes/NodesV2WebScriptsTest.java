@@ -1,7 +1,6 @@
 package eu.xenit.alfred.api.rest.v2.nodes;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -43,7 +42,22 @@ class NodesV2WebScriptsTest {
     private final ByteArrayOutputStream out = new ByteArrayOutputStream();
 
     @Test
-    void nodeInfoOfAMissingOrUnreadableNodeIsAnEmpty200() throws IOException {
+    void nodeInfoOfAnUnreadableNodeIsAnEmpty200() throws IOException {
+        when(nodeService.exists(NODE)).thenReturn(true);
+        when(permissionService.hasPermission(NODE, IPermissionService.READ)).thenReturn(false);
+
+        assertNodeInfoIsAnEmpty200();
+    }
+
+    @Test
+    void nodeInfoOfAMissingNodeIsAnEmpty200() throws IOException {
+        when(nodeService.exists(NODE)).thenReturn(false);
+        when(permissionService.hasPermission(NODE, IPermissionService.READ)).thenReturn(true);
+
+        assertNodeInfoIsAnEmpty200();
+    }
+
+    private void assertNodeInfoIsAnEmpty200() throws IOException {
         WebScriptResponse res = response();
 
         new NodeInfoGetWebScript(nodeService, permissionService, fileFolderService).execute(nodeRequest(), res);
@@ -113,7 +127,7 @@ class NodesV2WebScriptsTest {
         return req;
     }
 
-    private static WebScriptRequest jsonRequest(String body) throws IOException {
+    private static WebScriptRequest jsonRequest(String body) {
         WebScriptRequest req = mock(WebScriptRequest.class);
         when(req.getContentType()).thenReturn("application/json");
         Content content = mock(Content.class);

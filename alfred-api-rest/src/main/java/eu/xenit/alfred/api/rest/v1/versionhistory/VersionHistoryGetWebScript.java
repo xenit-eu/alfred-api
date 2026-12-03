@@ -2,6 +2,7 @@ package eu.xenit.alfred.api.rest.v1.versionhistory;
 
 import eu.xenit.alfred.api.data.NodeRef;
 import eu.xenit.alfred.api.rest.webscript.JsonResponses;
+import eu.xenit.alfred.api.rest.webscript.WebScriptRequests;
 import eu.xenit.alfred.api.versionhistory.IVersionHistoryService;
 import eu.xenit.alfred.api.versionhistory.VersionHistory;
 import java.io.IOException;
@@ -25,15 +26,11 @@ public class VersionHistoryGetWebScript extends AbstractWebScript {
 
     @Override
     public void execute(WebScriptRequest req, WebScriptResponse res) throws IOException {
-        NodeRef nodeRef = VersionHistoryRequests.nodeRef(req);
+        NodeRef nodeRef = WebScriptRequests.nodeRef(req);
         logger.debug("Asked versionhistory for node with guid: {}", nodeRef.getGuid());
 
         VersionHistory history = versionHistoryService.GetVersionHistory(nodeRef);
-        if (history == null) {
-            // Unversioned node: the MVC implementation returned 200 with an empty body.
-            JsonResponses.writeEmpty(res);
-            return;
-        }
-        JsonResponses.writeJson(res, history);
+        // Null for an unversioned node.
+        JsonResponses.writeJsonOrEmpty(res, history);
     }
 }

@@ -4,6 +4,7 @@ import eu.xenit.alfred.api.data.NodeRef;
 import eu.xenit.alfred.api.node.INodeService;
 import eu.xenit.alfred.api.rest.webscript.JsonRequests;
 import eu.xenit.alfred.api.rest.webscript.JsonResponses;
+import eu.xenit.alfred.api.rest.webscript.WebScriptRequests;
 import java.io.IOException;
 import org.springframework.extensions.webscripts.AbstractWebScript;
 import org.springframework.extensions.webscripts.WebScriptRequest;
@@ -21,11 +22,11 @@ public class WorkingCopyCheckinWebScript extends AbstractWebScript {
 
     @Override
     public void execute(WebScriptRequest req, WebScriptResponse res) throws IOException {
-        NodeRef workingCopyRef = WorkingCopyRequests.nodeRef(req);
+        NodeRef workingCopyRef = WebScriptRequests.nodeRef(req);
         CheckinBody checkinBody = JsonRequests.readBody(req, CheckinBody.class);
 
         if (!nodeService.exists(workingCopyRef)) {
-            WorkingCopyRequests.writeDoesNotExist(res, workingCopyRef);
+            WorkingCopyResponses.writeDoesNotExist(res, workingCopyRef);
             return;
         }
 

@@ -3,6 +3,7 @@ package eu.xenit.alfred.api.rest.v0.categories;
 import eu.xenit.alfred.api.categories.ICategoryService;
 import eu.xenit.alfred.api.data.QName;
 import eu.xenit.alfred.api.rest.webscript.JsonResponses;
+import eu.xenit.alfred.api.rest.webscript.WebScriptRequests;
 import java.io.IOException;
 import org.springframework.extensions.webscripts.AbstractWebScript;
 import org.springframework.extensions.webscripts.WebScriptRequest;
@@ -23,7 +24,7 @@ public class ClassificationWebScript extends AbstractWebScript {
 
     @Override
     public void execute(WebScriptRequest req, WebScriptResponse res) throws IOException {
-        QName aspectQName = new QName(req.getServiceMatch().getTemplateVars().get("aspectQName"));
+        QName aspectQName = new QName(WebScriptRequests.templateVar(req, "aspectQName"));
         JsonResponses.writeJson(res, categoryService.getCategoryTree(aspectQName));
     }
 }

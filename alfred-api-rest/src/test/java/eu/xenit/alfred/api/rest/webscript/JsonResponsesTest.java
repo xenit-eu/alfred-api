@@ -48,6 +48,31 @@ class JsonResponsesTest {
     }
 
     @Test
+    void writeJsonOrEmptyWritesJsonForABody() throws IOException {
+        TrackingOutputStream out = new TrackingOutputStream();
+        WebScriptResponse res = responseWritingTo(out);
+
+        JsonResponses.writeJsonOrEmpty(res, Map.of("name", NON_ASCII));
+
+        verifyHeadersThenBody(res, 200);
+        assertEquals("{\"name\":\"" + NON_ASCII + "\"}", out.toString(StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void writeJsonOrEmptyWritesAnEmpty200ForNull() throws IOException {
+        TrackingOutputStream out = new TrackingOutputStream();
+        WebScriptResponse res = responseWritingTo(out);
+
+        JsonResponses.writeJsonOrEmpty(res, null);
+
+        verify(res).setStatus(200);
+        verify(res).setHeader("Cache-Control", "no-cache");
+        verify(res, never()).setContentType(org.mockito.ArgumentMatchers.anyString());
+        verify(res, never()).getOutputStream();
+        assertEquals(0, out.size());
+    }
+
+    @Test
     void serializationFailureLeavesResponseUntouched() {
         WebScriptResponse res = mock(WebScriptResponse.class);
 

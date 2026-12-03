@@ -26,12 +26,12 @@ public class WorkingCopyCreateWebScript extends AbstractWebScript {
         NodeRef destinationRef = checkoutBody.getDestinationFolder();
 
         if (!nodeService.exists(originalRef)) {
-            WorkingCopyRequests.writeDoesNotExist(res, originalRef);
+            WorkingCopyResponses.writeDoesNotExist(res, originalRef);
             return;
         }
         // A destination folder is optional, but when one is specified it must exist.
         if (destinationRef != null && !nodeService.exists(destinationRef)) {
-            WorkingCopyRequests.writeDoesNotExist(res, destinationRef);
+            WorkingCopyResponses.writeDoesNotExist(res, destinationRef);
             return;
         }
 

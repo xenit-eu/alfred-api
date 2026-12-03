@@ -4,6 +4,7 @@ import eu.xenit.alfred.api.categories.ICategoryService;
 import eu.xenit.alfred.api.data.QName;
 import eu.xenit.alfred.api.rest.webscript.JsonResponses;
 
+import eu.xenit.alfred.api.rest.webscript.WebScriptRequests;
 import java.io.IOException;
 
 import org.springframework.extensions.webscripts.AbstractWebScript;
@@ -23,7 +24,7 @@ public class CategoriesWebScript extends AbstractWebScript {
     @Override
     public void execute(WebScriptRequest req, WebScriptResponse res) throws IOException {
 
-        QName alfredApiQName = new QName(req.getServiceMatch().getTemplateVars().get("qname"));
+        QName alfredApiQName = new QName(WebScriptRequests.templateVar(req, "qname"));
 
         Categories categories = new Categories(categoryService.getCategoryTree(alfredApiQName));
 

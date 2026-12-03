@@ -71,7 +71,7 @@ class SearchWebScriptTest {
     }
 
     /** A JSON request whose body is {@code body}; {@code null} means the request has no body. */
-    private static WebScriptRequest requestWithBody(String body) throws IOException {
+    private static WebScriptRequest requestWithBody(String body) {
         WebScriptRequest req = mock(WebScriptRequest.class);
         when(req.getContentType()).thenReturn("application/json");
         if (body != null) {

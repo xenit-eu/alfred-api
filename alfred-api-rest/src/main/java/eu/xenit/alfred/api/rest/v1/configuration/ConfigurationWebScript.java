@@ -7,7 +7,9 @@ import eu.xenit.alfred.api.configuration.ConfigurationFileFlags;
 import eu.xenit.alfred.api.configuration.ConfigurationService;
 import eu.xenit.alfred.api.configuration.Configurations;
 import eu.xenit.alfred.api.rest.webscript.JsonResponses;
+import eu.xenit.alfred.api.rest.webscript.TextResponses;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
@@ -31,7 +33,7 @@ public class ConfigurationWebScript extends AbstractWebScript {
     static final List<String> DEFAULT_FIELDS = List.of("content", "nodeRef");
 
     private final ConfigurationService configurationService;
-    // The JSONP body used this plain mapper in the MVC implementation; kept so its output does not change.
+    // The JSONP body is written with a plain mapper, not the shared JSON response mapper.
     private final ObjectMapper jsonpMapper;
 
     public ConfigurationWebScript(ConfigurationService configurationService) {
@@ -55,19 +57,26 @@ public class ConfigurationWebScript extends AbstractWebScript {
             configurations = configurationService.getConfigurationFiles(searchDirectory,
                     req.getParameter("filter.name"), flags);
         } catch (IllegalArgumentException e) {
-            // Replaces the @ExceptionHandler of the MVC implementation: 400 with the message as body.
             log.debug("Bad input", e);
-            JsonResponses.writeText(res, Status.STATUS_BAD_REQUEST, String.valueOf(e.getMessage()));
+            TextResponses.writeText(res, Status.STATUS_BAD_REQUEST, String.valueOf(e.getMessage()));
             return;
         }
 
         if (isJsonp(req.getFormat(), req.getHeader("Accept"))) {
-            // Like the MVC implementation, a missing callback is written as "null(...)".
-            JsonResponses.writeJavaScript(res, String.format("%s(%s)", req.getParameter("callback"),
+            // A missing callback is written as "null(...)".
+            writeJavaScript(res, String.format("%s(%s)", req.getParameter("callback"),
                     jsonpMapper.writeValueAsString(configurations)));
             return;
         }
         JsonResponses.writeJson(res, configurations);
+    }
+
+    /** Writes a 200 {@code application/js} response (no charset parameter) with a UTF-8 body. */
+    private static void writeJavaScript(WebScriptResponse res, String script) throws IOException {
+        res.setStatus(Status.STATUS_OK);
+        res.setContentType("application/js");
+        res.setHeader("Cache-Control", "no-cache");
+        res.getOutputStream().write(script.getBytes(StandardCharsets.UTF_8));
     }
 
     /**

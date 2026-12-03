@@ -1,15 +1,12 @@
 package eu.xenit.alfred.api.rest.people;
 
-import eu.xenit.alfred.api.data.NodeRef;
 import eu.xenit.alfred.api.people.Person;
 import eu.xenit.alfred.api.rest.webscript.JsonResponses;
 import eu.xenit.alfred.api.rest.webscript.TextResponses;
 import java.io.IOException;
-import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.function.Supplier;
 import org.springframework.extensions.webscripts.Status;
-import org.springframework.extensions.webscripts.WebScriptRequest;
 import org.springframework.extensions.webscripts.WebScriptResponse;
 
 /**
@@ -38,13 +35,7 @@ public final class PersonResponses {
         JsonResponses.writeJson(res, person);
     }
 
-    public static NodeRef nodeRef(WebScriptRequest req) {
-        Map<String, String> vars = req.getServiceMatch().getTemplateVars();
-        return new NodeRef(vars.get("space"), vars.get("store"), vars.get("guid"));
-    }
-
     private static String messageOf(RuntimeException e) {
-        // As before the migration, a null message becomes an empty body.
         return e.getMessage() == null ? "" : e.getMessage();
     }
 }

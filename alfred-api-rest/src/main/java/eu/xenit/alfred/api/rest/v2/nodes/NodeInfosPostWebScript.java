@@ -33,7 +33,7 @@ public class NodeInfosPostWebScript extends AbstractWebScript {
     @Override
     public void execute(WebScriptRequest req, WebScriptResponse res) throws IOException {
         NodeInfoRequest nodeInfoRequest = JsonRequests.readBody(req, NodeInfoRequest.class);
-        // Deliberately the v1 lookup, as in the MVC implementation.
+        // Deliberately the v1 lookup.
         JsonResponses.writeJson(res, NodeInfos.nodeRefToNodeInfo(nodeInfoRequest, fileFolderService,
                 nodeService, permissionService));
     }

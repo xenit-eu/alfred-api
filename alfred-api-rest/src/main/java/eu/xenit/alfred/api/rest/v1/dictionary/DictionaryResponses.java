@@ -2,6 +2,7 @@ package eu.xenit.alfred.api.rest.v1.dictionary;
 
 import eu.xenit.alfred.api.data.QName;
 import eu.xenit.alfred.api.rest.webscript.JsonResponses;
+import eu.xenit.alfred.api.rest.webscript.WebScriptRequests;
 import java.io.IOException;
 import org.springframework.extensions.webscripts.Status;
 import org.springframework.extensions.webscripts.WebScriptRequest;
@@ -20,7 +21,7 @@ final class DictionaryResponses {
      * full QNames such as {@code {http://www.alfresco.org/model/content/1.0}name}, as the MVC "/**" mappings did.
      */
     static QName qnameFrom(WebScriptRequest req) {
-        return new QName(req.getServiceMatch().getTemplateVars().get("qname"));
+        return new QName(WebScriptRequests.templateVar(req, "qname"));
     }
 
     /**

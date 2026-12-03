@@ -43,8 +43,7 @@ public class NodeCreateWebScript extends AbstractWebScript {
     public void execute(WebScriptRequest req, WebScriptResponse res) throws IOException {
         CreateNodeOptions options = JsonRequests.readBody(req, CreateNodeOptions.class);
 
-        // Created in its own (new) transaction, as in the MVC implementation, so the node info below reads the
-        // committed node.
+        // Created in its own (new) transaction, so the node info below reads the committed node.
         Result result = serviceRegistry.getRetryingTransactionHelper()
                 .doInTransaction(() -> createNode(options), false, true);
 

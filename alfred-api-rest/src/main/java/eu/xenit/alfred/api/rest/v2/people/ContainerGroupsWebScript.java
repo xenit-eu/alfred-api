@@ -2,6 +2,7 @@ package eu.xenit.alfred.api.rest.v2.people;
 
 import eu.xenit.alfred.api.people.IPeopleService;
 import eu.xenit.alfred.api.rest.webscript.JsonResponses;
+import eu.xenit.alfred.api.rest.webscript.WebScriptRequests;
 import java.io.IOException;
 import java.util.ArrayList;
 import org.springframework.extensions.webscripts.AbstractWebScript;
@@ -26,7 +27,7 @@ public class ContainerGroupsWebScript extends AbstractWebScript {
 
     @Override
     public void execute(WebScriptRequest req, WebScriptResponse res) throws IOException {
-        String name = req.getServiceMatch().getTemplateVars().get("name");
+        String name = WebScriptRequests.templateVar(req, "name");
         JsonResponses.writeJson(res, new ArrayList<>(peopleService.GetContainerGroups(name)));
     }
 }

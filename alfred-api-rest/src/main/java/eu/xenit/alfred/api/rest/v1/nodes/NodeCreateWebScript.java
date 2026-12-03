@@ -9,7 +9,6 @@ import eu.xenit.alfred.api.node.MetadataChanges;
 import eu.xenit.alfred.api.permissions.IPermissionService;
 import eu.xenit.alfred.api.rest.webscript.JsonRequests;
 import eu.xenit.alfred.api.rest.webscript.JsonResponses;
-import eu.xenit.alfred.api.rest.webscript.TextResponses;
 import java.io.IOException;
 import org.alfresco.service.ServiceRegistry;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -53,11 +52,7 @@ public class NodeCreateWebScript extends AbstractWebScript {
             }
             NodeInfo nodeInfo = created == null ? null
                     : NodeInfos.nodeRefToNodeInfo(created, fileFolderService, nodeService, permissionService);
-            if (nodeInfo == null) {
-                TextResponses.writeEmpty(res);
-                return;
-            }
-            JsonResponses.writeJson(res, nodeInfo);
+            JsonResponses.writeJsonOrEmpty(res, nodeInfo);
         });
     }
 

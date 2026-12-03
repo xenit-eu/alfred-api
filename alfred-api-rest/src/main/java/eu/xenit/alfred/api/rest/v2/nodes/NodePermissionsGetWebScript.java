@@ -2,6 +2,7 @@ package eu.xenit.alfred.api.rest.v2.nodes;
 
 import eu.xenit.alfred.api.permissions.IPermissionService;
 import eu.xenit.alfred.api.rest.webscript.JsonResponses;
+import eu.xenit.alfred.api.rest.webscript.WebScriptRequests;
 import java.io.IOException;
 import org.springframework.extensions.webscripts.AbstractWebScript;
 import org.springframework.extensions.webscripts.WebScriptRequest;
@@ -22,6 +23,6 @@ public class NodePermissionsGetWebScript extends AbstractWebScript {
 
     @Override
     public void execute(WebScriptRequest req, WebScriptResponse res) throws IOException {
-        JsonResponses.writeJson(res, permissionService.getPermissionsFast(NodesV2Requests.nodeRef(req)));
+        JsonResponses.writeJson(res, permissionService.getPermissionsFast(WebScriptRequests.nodeRef(req)));
     }
 }

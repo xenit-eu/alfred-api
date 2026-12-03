@@ -56,7 +56,6 @@ public class TranslationsTest extends RestV1BaseTest {
         byte[] body = EntityUtils.toByteArray(httpResponse.getEntity());
 
         assertEquals(200, httpResponse.getStatusLine().getStatusCode());
-        // Same headers as the original Alfresco MVC implementation: no charset parameter, explicit no-cache.
         assertEquals("application/json", httpResponse.getFirstHeader("Content-Type").getValue());
         Header[] cacheControl = httpResponse.getHeaders("Cache-Control");
         assertEquals(1, cacheControl.length);

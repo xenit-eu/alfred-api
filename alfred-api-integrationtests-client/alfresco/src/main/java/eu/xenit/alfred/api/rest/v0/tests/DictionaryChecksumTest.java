@@ -35,7 +35,6 @@ public class DictionaryChecksumTest extends RestV1BaseTest {
         String body = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
 
         assertEquals(body, 200, response.getStatusLine().getStatusCode());
-        // Same headers as the original Alfresco MVC implementation: no charset parameter, explicit no-cache.
         assertEquals("application/json", response.getFirstHeader("Content-Type").getValue());
         Header[] cacheControl = response.getHeaders("Cache-Control");
         assertEquals(1, cacheControl.length);

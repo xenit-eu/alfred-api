@@ -1,11 +1,11 @@
 package eu.xenit.alfred.api.rest.staging.workflow;
 
 import eu.xenit.alfred.api.rest.webscript.JsonRequests;
+import eu.xenit.alfred.api.rest.webscript.JsonResponses;
 import eu.xenit.alfred.api.workflow.IWorkflowService;
 import java.io.IOException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.extensions.webscripts.AbstractWebScript;
 import org.springframework.extensions.webscripts.WebScriptRequest;
 import org.springframework.extensions.webscripts.WebScriptResponse;
@@ -18,7 +18,7 @@ public class TaskReleaseWebScript extends AbstractWebScript {
 
     private final IWorkflowService workflowService;
 
-    public TaskReleaseWebScript(@Qualifier(WorkflowRequests.WORKFLOW_SERVICE) IWorkflowService workflowService) {
+    public TaskReleaseWebScript(IWorkflowService workflowService) {
         this.workflowService = workflowService;
     }
 
@@ -26,6 +26,6 @@ public class TaskReleaseWebScript extends AbstractWebScript {
     public void execute(WebScriptRequest req, WebScriptResponse res) throws IOException {
         WorkflowReleaseBody body = JsonRequests.readBody(req, WorkflowReleaseBody.class);
         logger.debug("Releasing task {}", body);
-        WorkflowRequests.writeJsonOrEmpty(res, workflowService.releaseWorkflowTask(body.getId()));
+        JsonResponses.writeJsonOrEmpty(res, workflowService.releaseWorkflowTask(body.getId()));
     }
 }

@@ -124,7 +124,7 @@ class VersionHistoryWebScriptsTest {
         verify(res).setHeader("Cache-Control", "no-cache");
     }
 
-    /** 200 without a body, like {@code ResponseEntity.ok().build()} in the MVC implementation. */
+    /** 200 without a body. */
     private static void assertEmptyOk(WebScriptResponse res) throws IOException {
         verify(res).setStatus(200);
         verify(res).setHeader("Cache-Control", "no-cache");

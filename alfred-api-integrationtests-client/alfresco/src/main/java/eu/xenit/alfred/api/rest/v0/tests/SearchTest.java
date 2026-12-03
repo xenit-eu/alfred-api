@@ -9,10 +9,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.xenit.alfred.api.rest.v1.tests.RestV1BaseTest;
 import eu.xenit.alfred.api.search.FacetSearchResult;
 import eu.xenit.alfred.api.search.SearchQueryResult;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-
 import eu.xenit.alfred.api.util.SolrTestHelperImpl;
+import java.io.IOException;
+
+import java.nio.charset.StandardCharsets;
 import org.alfresco.repo.security.authentication.AuthenticationUtil;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.fluent.Request;

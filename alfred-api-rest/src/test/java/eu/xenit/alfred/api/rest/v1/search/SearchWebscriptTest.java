@@ -77,7 +77,7 @@ public class SearchWebscriptTest {
         assertEquals("cannot order on cm:taggable", out.toString(StandardCharsets.UTF_8));
     }
 
-    private static WebScriptRequest requestWithBody(String body) throws IOException {
+    private static WebScriptRequest requestWithBody(String body) {
         WebScriptRequest req = mock(WebScriptRequest.class);
         when(req.getContentType()).thenReturn("application/json");
         Content content = mock(Content.class);

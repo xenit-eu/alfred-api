@@ -28,7 +28,7 @@ import org.springframework.stereotype.Component;
 @Component("webscript.eu.xenit.alfred.api.rest.v1.sites.mysites.get")
 public class MySitesWebScript extends AbstractWebScript {
 
-    // The values Spring's StringToBooleanConverter accepted for the MVC @RequestParam booleans.
+    // The values accepted by Spring's StringToBooleanConverter.
     private static final Set<String> TRUE_VALUES = Set.of("true", "on", "yes", "1");
     private static final Set<String> FALSE_VALUES = Set.of("false", "off", "no", "0");
 
@@ -61,7 +61,7 @@ public class MySitesWebScript extends AbstractWebScript {
         String userName = serviceRegistry.getAuthenticationService().getCurrentUserName();
         List<SiteInfo> siteInfoList = new ArrayList<>();
         for (ISite site : siteService.getUserSites(userName)) {
-            // Null when the user cannot read the site node; the site is still listed, as before.
+            // Null when the user cannot read the site node; the site is still listed.
             NodeInfo nodeInfo = NodeInfos.nodeRefToNodeInfo(site.getNodeRef(), fileFolderService,
                     nodeService, permissionService, retrievePath, retrieveMetadata, retrievePermissions, true,
                     retrieveChildAssocs, retrieveParentAssocs, retrieveTargetAssocs, retrieveSourceAssocs);

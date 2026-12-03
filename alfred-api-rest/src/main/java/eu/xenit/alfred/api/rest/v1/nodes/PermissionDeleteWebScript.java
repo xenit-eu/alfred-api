@@ -5,7 +5,6 @@ import eu.xenit.alfred.api.permissions.IPermissionService;
 import eu.xenit.alfred.api.rest.webscript.TextResponses;
 import eu.xenit.alfred.api.rest.webscript.WebScriptRequests;
 import java.io.IOException;
-import java.util.Map;
 import org.springframework.extensions.webscripts.AbstractWebScript;
 import org.springframework.extensions.webscripts.WebScriptRequest;
 import org.springframework.extensions.webscripts.WebScriptResponse;
@@ -27,9 +26,10 @@ public class PermissionDeleteWebScript extends AbstractWebScript {
     @Override
     public void execute(WebScriptRequest req, WebScriptResponse res) throws IOException {
         NodeRef nodeRef = WebScriptRequests.nodeRef(req);
-        Map<String, String> vars = req.getServiceMatch().getTemplateVars();
+        String authority = WebScriptRequests.templateVar(req, "authority");
+        String permission = WebScriptRequests.templateVar(req, "permission");
         NodeResponses.handleExceptions(res, () -> {
-            permissionService.deletePermission(nodeRef, vars.get("authority"), vars.get("permission"));
+            permissionService.deletePermission(nodeRef, authority, permission);
             TextResponses.writeEmpty(res);
         });
     }

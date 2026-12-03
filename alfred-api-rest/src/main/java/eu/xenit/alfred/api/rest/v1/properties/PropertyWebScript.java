@@ -4,6 +4,7 @@ import eu.xenit.alfred.api.data.QName;
 import eu.xenit.alfred.api.dictionary.properties.IPropertyService;
 import eu.xenit.alfred.api.properties.PropertyDefinition;
 import eu.xenit.alfred.api.rest.webscript.JsonResponses;
+import eu.xenit.alfred.api.rest.webscript.WebScriptRequests;
 import java.io.IOException;
 import org.springframework.extensions.webscripts.AbstractWebScript;
 import org.springframework.extensions.webscripts.Status;
@@ -39,14 +40,14 @@ public class PropertyWebScript extends AbstractWebScript {
     }
 
     /**
-     * The {@code qnameWithSlash} parameter takes precedence over the path, as in the MVC implementation, where it was
-     * the only way to pass a full QName. Web script URI variables may span '/', so a full QName in the path works too.
+     * The {@code qnameWithSlash} parameter takes precedence over the path. URI variables may span '/', so a full QName
+     * in the path works too.
      */
     private static QName qnameFrom(WebScriptRequest req) {
         String qnameWithSlash = req.getParameter("qnameWithSlash");
         if (qnameWithSlash != null && !qnameWithSlash.isEmpty()) {
             return new QName(qnameWithSlash);
         }
-        return new QName(req.getServiceMatch().getTemplateVars().get("qname"));
+        return new QName(WebScriptRequests.templateVar(req, "qname"));
     }
 }

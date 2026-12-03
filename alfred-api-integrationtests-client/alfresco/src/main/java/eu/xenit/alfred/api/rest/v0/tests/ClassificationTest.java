@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.xenit.alfred.api.categories.ICategoryService;
 import eu.xenit.alfred.api.data.QName;
 import eu.xenit.alfred.api.rest.v1.tests.RestV1BaseTest;
+import eu.xenit.alfred.api.util.SolrTestHelperImpl;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -18,9 +19,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.List;
 import java.util.Set;
-import java.util.TreeSet;
 
-import eu.xenit.alfred.api.util.SolrTestHelperImpl;
+import java.util.TreeSet;
 import org.alfresco.repo.security.authentication.AuthenticationUtil;
 import org.junit.Before;
 import org.junit.Test;
@@ -64,8 +64,7 @@ public class ClassificationTest extends RestV1BaseTest {
 
     @Test
     public void testGetClassificationForFullQName() throws IOException {
-        // The full QName contains '/', which the MVC path variable did not accept; the native web script does.
-        // The slashes are sent as-is: Tomcat rejects an encoded slash (%2F) before the request reaches Alfresco.
+        // The full QName contains '/'. The slashes are sent as-is: Tomcat rejects an encoded slash (%2F) before the request reaches Alfresco.
         String encoded = URLEncoder.encode(GENERAL_CLASSIFIABLE_FULL, StandardCharsets.UTF_8)
                 .replace("%2F", "/");
 
@@ -93,7 +92,6 @@ public class ClassificationTest extends RestV1BaseTest {
         byte[] body = response.body();
 
         assertEquals(new String(body, StandardCharsets.UTF_8), 200, response.statusCode());
-        // Same headers as the original Alfresco MVC implementation: no charset parameter, explicit no-cache.
         assertEquals("application/json", response.headers().firstValue("Content-Type").orElse(null));
         assertEquals(List.of("no-cache"), response.headers().allValues("Cache-Control"));
 

@@ -6,7 +6,7 @@ import eu.xenit.alfred.api.permissions.IPermissionService;
 import eu.xenit.alfred.api.rest.v1.nodes.NodeInfo;
 import eu.xenit.alfred.api.rest.v1.nodes.NodeInfos;
 import eu.xenit.alfred.api.rest.webscript.JsonResponses;
-import eu.xenit.alfred.api.rest.webscript.TextResponses;
+import eu.xenit.alfred.api.rest.webscript.WebScriptRequests;
 import java.io.IOException;
 import org.springframework.extensions.webscripts.AbstractWebScript;
 import org.springframework.extensions.webscripts.WebScriptRequest;
@@ -32,13 +32,9 @@ public class NodeInfoGetWebScript extends AbstractWebScript {
 
     @Override
     public void execute(WebScriptRequest req, WebScriptResponse res) throws IOException {
-        NodeInfo nodeInfo = NodeInfos.nodeRefToNodeInfo(NodesV2Requests.nodeRef(req), fileFolderService,
+        NodeInfo nodeInfo = NodeInfos.nodeRefToNodeInfo(WebScriptRequests.nodeRef(req), fileFolderService,
                 nodeService, permissionService);
-        if (nodeInfo == null) {
-            // The node does not exist or is not readable: an empty 200, as MVC did for a null body.
-            TextResponses.writeEmpty(res);
-            return;
-        }
-        JsonResponses.writeJson(res, nodeInfo);
+        // Null when the node does not exist or is not readable.
+        JsonResponses.writeJsonOrEmpty(res, nodeInfo);
     }
 }

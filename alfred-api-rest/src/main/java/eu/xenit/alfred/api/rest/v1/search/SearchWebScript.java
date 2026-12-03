@@ -2,6 +2,7 @@ package eu.xenit.alfred.api.rest.v1.search;
 
 import eu.xenit.alfred.api.rest.webscript.JsonRequests;
 import eu.xenit.alfred.api.rest.webscript.JsonResponses;
+import eu.xenit.alfred.api.rest.webscript.TextResponses;
 import eu.xenit.alfred.api.search.ISearchService;
 import eu.xenit.alfred.api.search.SearchQuery;
 import eu.xenit.alfred.api.search.SearchQueryResult;
@@ -30,7 +31,7 @@ public class SearchWebScript extends AbstractWebScript {
             result = searchService.query(query);
         } catch (IllegalArgumentException e) {
             // The search service rejects queries it cannot run (e.g. ordering on a multivalue property).
-            JsonResponses.writeText(res, Status.STATUS_BAD_REQUEST, String.valueOf(e.getMessage()));
+            TextResponses.writeText(res, Status.STATUS_BAD_REQUEST, String.valueOf(e.getMessage()));
             return;
         }
         JsonResponses.writeJson(res, result);

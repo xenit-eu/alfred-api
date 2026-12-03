@@ -6,7 +6,6 @@ import eu.xenit.alfred.api.node.MetadataChanges;
 import eu.xenit.alfred.api.node.NodeMetadata;
 import eu.xenit.alfred.api.rest.webscript.JsonRequests;
 import eu.xenit.alfred.api.rest.webscript.JsonResponses;
-import eu.xenit.alfred.api.rest.webscript.TextResponses;
 import eu.xenit.alfred.api.rest.webscript.WebScriptRequests;
 import java.io.IOException;
 import org.springframework.extensions.webscripts.AbstractWebScript;
@@ -33,11 +32,7 @@ public class MetadataPostWebScript extends AbstractWebScript {
         NodeRef nodeRef = WebScriptRequests.nodeRef(req);
         NodeResponses.handleExceptions(res, () -> {
             NodeMetadata metadata = nodeService.setMetadata(nodeRef, changes);
-            if (metadata == null) {
-                TextResponses.writeEmpty(res);
-                return;
-            }
-            JsonResponses.writeJson(res, metadata);
+            JsonResponses.writeJsonOrEmpty(res, metadata);
         });
     }
 }
