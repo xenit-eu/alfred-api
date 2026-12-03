@@ -16,7 +16,7 @@ public final class TextResponses {
 
     /**
      * Writes a plain-text body, such as an error message. UTF-8 is both declared in the Content-Type and used to encode
-     * the bytes (deliberately: MVC used ISO-8859-1, which cannot represent all characters).
+     * the bytes.
      */
     public static void writeText(WebScriptResponse res, int status, String message) throws IOException {
         byte[] body = message.getBytes(StandardCharsets.UTF_8);

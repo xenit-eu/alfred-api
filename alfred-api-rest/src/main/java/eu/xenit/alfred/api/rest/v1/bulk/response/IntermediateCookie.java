@@ -114,8 +114,6 @@ public class IntermediateCookie extends Cookie {
                 cookie.setHttpOnly(true);
             } else if (StringUtils.startsWithIgnoreCase(attribute, "SameSite")) {
                 cookie.setSameSite(extractAttributeValue(attribute, setCookieHeader));
-            } else if (StringUtils.startsWithIgnoreCase(attribute, "Comment")) {
-                cookie.setComment(extractAttributeValue(attribute, setCookieHeader));
             }
         }
         return cookie;
@@ -135,8 +133,6 @@ public class IntermediateCookie extends Cookie {
                 .append("value", getValue())
                 .append("Path", getPath())
                 .append("Domain", getDomain())
-                .append("Version", getVersion())
-                .append("Comment", getComment())
                 .append("Secure", getSecure())
                 .append("HttpOnly", isHttpOnly())
                 .append("SameSite", this.sameSite)

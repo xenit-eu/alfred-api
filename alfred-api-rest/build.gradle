@@ -14,8 +14,6 @@ dependencies {
     alfrescoProvided project(':alfred-api-interface')
     alfrescoProvided('org.alfresco:alfresco-remote-api')
 
-    alfrescoProvided "com.gradecak.alfresco-mvc:alfresco-mvc-rest:${mvc}"
-    alfrescoProvided "com.gradecak.alfresco-mvc:alfresco-mvc-aop:${mvc}"
     alfrescoProvided "jakarta.servlet:jakarta.servlet-api:6.0.0"
 
     testImplementation(project(':alfred-api-interface')) { transitive = false }

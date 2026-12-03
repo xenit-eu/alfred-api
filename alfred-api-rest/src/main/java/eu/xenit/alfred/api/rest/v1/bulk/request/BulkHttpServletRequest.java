@@ -45,7 +45,7 @@ public class BulkHttpServletRequest extends HttpServletRequestWrapper {
 
     /**
      * @param url  relative to {@code /apix/v1}, with an optional query string
-     * @param body sent as JSON; a missing body is sent as {@code null}, as before
+     * @param body sent as JSON; a missing body is sent as {@code null}
      */
     public BulkHttpServletRequest(HttpServletRequest request, String url, String method, JsonNode body)
             throws JsonProcessingException {

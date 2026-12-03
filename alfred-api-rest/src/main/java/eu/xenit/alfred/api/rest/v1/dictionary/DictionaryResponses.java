@@ -18,15 +18,14 @@ final class DictionaryResponses {
 
     /**
      * The QName is everything after the endpoint prefix. Web script URI variables may span '/', so this also accepts
-     * full QNames such as {@code {http://www.alfresco.org/model/content/1.0}name}, as the MVC "/**" mappings did.
+     * full QNames such as {@code {http://www.alfresco.org/model/content/1.0}name}.
      */
     static QName qnameFrom(WebScriptRequest req) {
         return new QName(WebScriptRequests.templateVar(req, "qname"));
     }
 
     /**
-     * Writes the definition as JSON, or an empty 404 when it does not exist, matching the original
-     * {@code ResponseEntity.notFound().build()} (no body, no content type) plus the MVC dispatcher's cache header.
+     * Writes the definition as JSON, or an empty 404 (no body, no content type) when it does not exist.
      */
     static void writeDefinitionOrNotFound(WebScriptResponse res, Object definition) throws IOException {
         if (definition == null) {

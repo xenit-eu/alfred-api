@@ -7,7 +7,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.xenit.alfred.api.rest.jackson.ObjectMapperFactory;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.PushbackInputStream;
+import java.nio.charset.Charset;
+import java.util.Set;
 import org.springframework.extensions.surf.util.Content;
 import org.springframework.extensions.webscripts.Status;
 import org.springframework.extensions.webscripts.WebScriptException;
@@ -16,14 +19,17 @@ import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 
 /**
- * Reads JSON request bodies the way Spring MVC's {@code @RequestBody} did before the migration.
+ * Reads JSON request bodies with the semantics of Spring's {@code @RequestBody}.
  */
 public final class JsonRequests {
 
-    // The Jackson configuration MVC used for request bodies. Not modified after creation, so safe to share.
+    // Not modified after creation, so safe to share between threads.
     private static final ObjectMapper OBJECT_MAPPER = ObjectMapperFactory.getNewObjectMapper();
 
     private static final MediaType JSON_SUBTYPES = new MediaType("application", "*+json");
+
+    private static final Set<String> UNICODE_CHARSETS = Set.of(
+            "UTF-8", "UTF-16", "UTF-16BE", "UTF-16LE", "UTF-32", "UTF-32BE", "UTF-32LE");
 
     private JsonRequests() {
     }
@@ -38,11 +44,12 @@ public final class JsonRequests {
 
     /**
      * Reads the required body: 415 unless the content type is {@code application/json} or {@code application/*+json}
-     * (none counts as {@code application/octet-stream}), 400 if it is missing or unreadable. The body is streamed to
-     * Jackson as bytes, so Jackson detects the encoding.
+     * (none counts as {@code application/octet-stream}), 400 if it is missing or unreadable. Without a declared charset,
+     * or with a Unicode one, the body is streamed to Jackson as bytes, so Jackson detects the encoding; any other
+     * declared charset is used to decode it.
      */
     private static <T> T readBody(WebScriptRequest req, JavaType type) throws IOException {
-        requireJsonContentType(req.getContentType());
+        Charset charset = declaredNonUnicodeCharset(requireJsonContentType(req.getContentType()));
 
         Content content = req.getContent();
         T value;
@@ -54,7 +61,9 @@ public final class JsonRequests {
                 throw new WebScriptException(Status.STATUS_BAD_REQUEST, "Required request body is missing");
             }
             in.unread(first);
-            value = OBJECT_MAPPER.readValue(in, type);
+            value = charset == null
+                    ? OBJECT_MAPPER.readValue(in, type)
+                    : OBJECT_MAPPER.readValue(new InputStreamReader(in, charset), type);
         } catch (JsonProcessingException e) {
             throw new WebScriptException(Status.STATUS_BAD_REQUEST, "Invalid request body: " + e.getOriginalMessage());
         }
@@ -65,7 +74,17 @@ public final class JsonRequests {
         return value;
     }
 
-    static void requireJsonContentType(String contentType) {
+    /**
+     * The declared charset if it is not one Jackson detects itself (UTF-8, UTF-16 or UTF-32), as in Spring's Jackson
+     * message converter; {@code null} if none is declared. An unknown charset was already rejected when parsing the
+     * content type.
+     */
+    static Charset declaredNonUnicodeCharset(MediaType mediaType) {
+        Charset charset = mediaType.getCharset();
+        return charset == null || UNICODE_CHARSETS.contains(charset.name()) ? null : charset;
+    }
+
+    static MediaType requireJsonContentType(String contentType) {
         MediaType mediaType;
         try {
             mediaType = contentType == null || contentType.isEmpty()
@@ -79,5 +98,6 @@ public final class JsonRequests {
             throw new WebScriptException(Status.STATUS_UNSUPPORTED_MEDIA_TYPE,
                     "Content-Type '" + mediaType + "' is not supported.");
         }
+        return mediaType;
     }
 }

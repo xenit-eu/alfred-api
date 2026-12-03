@@ -90,7 +90,7 @@ public class BulkWebScript extends AbstractWebScript {
         }
     }
 
-    /** Unexpected exceptions are reported as before: a 500 with the message in the body and no headers. */
+    /** Unexpected exceptions are reported as a 500 with the message in the body and no headers. */
     private static BulkSubResult failed(String url, Throwable e) {
         logger.error("Error in bulk call to {}", url, e);
         return new BulkSubResult(Status.STATUS_INTERNAL_SERVER_ERROR,

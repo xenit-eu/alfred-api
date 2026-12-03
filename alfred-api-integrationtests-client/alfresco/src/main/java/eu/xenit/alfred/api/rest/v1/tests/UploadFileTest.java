@@ -2,6 +2,8 @@ package eu.xenit.alfred.api.rest.v1.tests;
 
 import static org.junit.Assert.assertEquals;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.xenit.alfred.api.data.NodeRef;
 
 import java.io.File;
@@ -15,6 +17,7 @@ import org.apache.http.HttpEntity;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.entity.ContentType;
+import org.apache.http.entity.mime.HttpMultipartMode;
 import org.apache.http.entity.mime.MultipartEntityBuilder;
 import org.apache.http.entity.mime.content.FileBody;
 import org.apache.http.impl.client.CloseableHttpClient;
@@ -83,6 +86,8 @@ public class UploadFileTest extends RestV1BaseTest {
         HttpEntity entity = createHttpEntity(parentNodeRef.toString(), RestV1BaseTest.TESTFILE_NAME);
         try (CloseableHttpResponse response = doPost(url, entity)) {
             assertEquals(400, response.getStatusLine().getStatusCode());
+            assertEquals("text/plain;charset=UTF-8", response.getFirstHeader("Content-Type").getValue());
+            assertEquals("File already exists", EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8));
         }
     }
 
@@ -93,9 +98,33 @@ public class UploadFileTest extends RestV1BaseTest {
         HttpEntity entity = createHttpEntity(initNodeRefArray.get(RestV1BaseTest.NOUSERRIGHTS_FILE_NAME).toString(),
                 LOCAL_TESTFILE_NAME);
         try (CloseableHttpResponse response = doPost(url, entity)) {
-            String resultString = EntityUtils.toString(response.getEntity());
+            String resultString = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
             logger.debug(" resultString: {}", resultString);
             assertEquals(403, response.getStatusLine().getStatusCode());
+            assertEquals("text/plain;charset=UTF-8", response.getFirstHeader("Content-Type").getValue());
+            assertEquals("Not authorised to execute this operation", resultString);
+        }
+    }
+
+    @Test
+    public void testUploadReturnsANonLatinFileNameInUtf8() throws IOException {
+        String name = "Україна.txt";
+        HttpEntity entity = MultipartEntityBuilder.create()
+                .setMode(HttpMultipartMode.RFC6532)
+                .setCharset(StandardCharsets.UTF_8)
+                .addTextBody("parent", parentNodeRef.toString())
+                .addTextBody("type", ContentModel.TYPE_CONTENT.toString())
+                .addBinaryBody("file", "content".getBytes(StandardCharsets.UTF_8), ContentType.TEXT_PLAIN, name)
+                .build();
+        try (CloseableHttpResponse response = doPost(createUrl("admin", "admin"), entity)) {
+            byte[] body = EntityUtils.toByteArray(response.getEntity());
+            assertEquals(200, response.getStatusLine().getStatusCode());
+            assertEquals("application/json", response.getFirstHeader("Content-Type").getValue());
+            assertEquals("no-cache", response.getFirstHeader("Cache-Control").getValue());
+            // Decoded as UTF-8 regardless of the declared charset: the bytes themselves must be UTF-8.
+            JsonNode nodeInfo = new ObjectMapper().readTree(new String(body, StandardCharsets.UTF_8));
+            assertEquals(name, nodeInfo.get("metadata").get("properties")
+                    .get(ContentModel.PROP_NAME.toString()).get(0).asText());
         }
     }
 

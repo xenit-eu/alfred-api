@@ -26,7 +26,8 @@ class JsonRequestsTest {
         JsonRequests.requireJsonContentType("application/json");
         JsonRequests.requireJsonContentType("application/json;charset=UTF-8");
         JsonRequests.requireJsonContentType("application/vnd.example+json");
-        for (String unsupported : new String[]{null, "", "text/plain", "application/x-www-form-urlencoded", "%%%"}) {
+        for (String unsupported : new String[]{null, "", "text/plain", "application/x-www-form-urlencoded", "%%%",
+                "application/json;charset=no-such-charset"}) {
             WebScriptException e = assertThrows(WebScriptException.class,
                     () -> JsonRequests.requireJsonContentType(unsupported), unsupported);
             assertEquals(415, e.getStatus(), unsupported);
@@ -58,11 +59,35 @@ class JsonRequestsTest {
         assertEquals(List.of("Україна"), body.get("users"));
     }
 
+    @Test
+    void aDeclaredNonUnicodeCharsetIsUsedToDecodeTheBody() throws IOException {
+        byte[] latin1 = "{\"users\":\"é\"}".getBytes(StandardCharsets.ISO_8859_1);
+
+        Map<String, List<String>> body = JsonRequests.readBody(
+                request("application/json;charset=ISO-8859-1", latin1), BODY);
+
+        assertEquals(List.of("é"), body.get("users"));
+        // Without the declaration the same bytes are not valid UTF-8.
+        assertEquals(400, assertThrows(WebScriptException.class,
+                () -> JsonRequests.readBody(request("application/json", latin1), BODY)).getStatus());
+    }
+
+    @Test
+    void aDeclaredUnicodeCharsetIsLeftToJackson() throws IOException {
+        WebScriptRequest req = request("application/json;charset=UTF-8", "{\"users\":\"Україна\"}");
+
+        assertEquals(List.of("Україна"), JsonRequests.readBody(req, BODY).get("users"));
+    }
+
     private static WebScriptRequest request(String contentType, String body) {
+        return request(contentType, body.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static WebScriptRequest request(String contentType, byte[] body) {
         WebScriptRequest req = mock(WebScriptRequest.class);
         Content content = mock(Content.class);
         try {
-            when(content.getInputStream()).thenReturn(new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8)));
+            when(content.getInputStream()).thenReturn(new ByteArrayInputStream(body));
         } catch (Exception e) {
             throw new IllegalStateException(e);
         }

@@ -17,8 +17,6 @@ subprojects {
         // Read in the alfresco integration-test-server
         alfrescoAmp project(path: ':alfred-api-integrationtests-client:model-amp', configuration: 'ampArchives')
         // Read the model in for running the integration tests.
-        alfrescoSM "com.gradecak.alfresco-mvc:alfresco-mvc-rest:${mvc}"
-        alfrescoSM "com.gradecak.alfresco-mvc:alfresco-mvc-aop:${mvc}"
         alfrescoSM files(jar)
     }
 

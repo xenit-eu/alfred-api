@@ -1,5 +1,4 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<!DOCTYPE beans PUBLIC '-//SPRING//DTD BEAN//EN' 'http://www.springframework.org/dtd/spring-beans.dtd'>
 <!--
     Licensed to the Apache Software Foundation (ASF) under one or more
     contributor license agreements.  See the NOTICE file distributed with
@@ -16,7 +15,17 @@
     See the License for the specific language governing permissions and
     limitations under the License.
 -->
-<beans>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+            http://www.springframework.org/schema/beans/spring-beans.xsd
+            http://www.springframework.org/schema/context
+            https://www.springframework.org/schema/context/spring-context.xsd">
+
+    <!-- The test server's components: ApplicationContextSetter, SolrTestHelperImpl and AlfrescoServerInfo. -->
+    <context:component-scan base-package="eu.xenit.alfred.api.server, eu.xenit.alfred.api.util"/>
+
     <!-- Define the CodeRunnerStandaloneServer bean -->
     <bean id="CodeRunnerStandaloneServer"
             class="com.github.ruediste.remoteJUnit.codeRunner.CodeRunnerStandaloneServer"/>

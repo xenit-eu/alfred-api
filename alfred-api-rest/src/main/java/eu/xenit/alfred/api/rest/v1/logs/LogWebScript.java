@@ -23,8 +23,8 @@ public class LogWebScript extends AbstractWebScript {
     private final String logPath;
 
     public LogWebScript(Environment env) {
-        // Kept exactly as in the original MVC implementation. Note that "$CATALINA_HOME" is not Spring placeholder
-        // syntax ("${...}"), so it is not resolved and the path is used literally.
+        // "$CATALINA_HOME" is not Spring placeholder syntax ("${...}"), so it is not resolved and the path is used
+        // literally.
         logPath = env.resolvePlaceholders("$CATALINA_HOME/logs/catalina.out");
     }
 
@@ -41,8 +41,7 @@ public class LogWebScript extends AbstractWebScript {
             }
         }
 
-        // The MVC implementation returned a String through Spring's StringHttpMessageConverter, which writes
-        // ISO-8859-1 and declares it in the Content-Type.
+        // ISO-8859-1, declared in the Content-Type.
         byte[] body = log.toString().getBytes(StandardCharsets.ISO_8859_1);
         res.setStatus(Status.STATUS_OK);
         res.setContentType("text/plain;charset=ISO-8859-1");

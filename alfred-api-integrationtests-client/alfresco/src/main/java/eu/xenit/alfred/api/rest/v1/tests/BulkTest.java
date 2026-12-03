@@ -366,7 +366,7 @@ public class BulkTest extends RestV1BaseTest {
             JsonNode direct = RestCall.assertJson(RestCall.get(makeAlfrescoBaseurlAdmin() + "/apix/v1" + urls[i]));
             JsonNode result = assertSubResult(results.get(i), 200);
             assertEquals(urls[i], direct, result.get("body"));
-            // The direct response's headers; bulk adds the charset it decodes the body in, as before.
+            // The direct response's headers; bulk adds the charset it decodes the body in.
             assertEquals("application/json;charset=UTF-8", result.get("headers").get("Content-Type").asText());
             assertEquals("no-cache", result.get("headers").get("Cache-Control").asText());
         }
@@ -423,7 +423,7 @@ public class BulkTest extends RestV1BaseTest {
 
         assertSubResult(results.get(2), 404);
 
-        // An unexpected exception: a 500 with the exception message and no headers, as before.
+        // An unexpected exception: a 500 with the exception message and no headers.
         JsonNode failed = assertSubResult(results.get(3), 500);
         assertTrue(failed.toString(), failed.get("body").asText().startsWith("Exception found: "));
         assertEquals(0, failed.get("headers").size());

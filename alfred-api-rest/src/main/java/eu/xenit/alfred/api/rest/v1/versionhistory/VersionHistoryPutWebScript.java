@@ -30,7 +30,7 @@ public class VersionHistoryPutWebScript extends AbstractWebScript {
 
     public VersionHistoryPutWebScript(IVersionHistoryService versionHistoryService) {
         this.versionHistoryService = versionHistoryService;
-        this.objectMapper = ObjectMapperFactory.getNewObjectMapper();
+        objectMapper = ObjectMapperFactory.getNewObjectMapper();
     }
 
     @Override

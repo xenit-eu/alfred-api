@@ -74,7 +74,7 @@ class MetadataWebScriptsTest {
 
     @Test
     void postChecksTheNodeRefBeforeTheBody() {
-        // The MVC method bound @RequestParam before @RequestBody, so a missing nodeRef wins over a bad content type.
+        // The nodeRef parameter is checked before the body, so a missing nodeRef wins over a bad content type.
         WebScriptRequest req = postRequest("text/plain", "{}");
 
         WebScriptException e = assertThrows(WebScriptException.class,

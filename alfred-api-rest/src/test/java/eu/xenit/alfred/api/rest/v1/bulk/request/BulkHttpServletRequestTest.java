@@ -32,7 +32,7 @@ class BulkHttpServletRequestTest {
         assertArrayEquals(new String[]{"1", "2"}, request.getParameterValues("tag"));
         assertEquals("first last", request.getParameter("name"));
         assertEquals(3, request.getParameterMap().size());
-        // Headers are still the bulk request's, as before.
+        // Headers are still the bulk request's.
         assertEquals("Basic abc", request.getHeader("Authorization"));
     }
 
@@ -59,6 +59,16 @@ class BulkHttpServletRequestTest {
         assertEquals("/alfresco", request.getContextPath());
         assertEquals("/service", request.getServletPath());
         assertEquals("/apix/v1/properties/{http://www.alfresco.org/model/content/1.0}name", request.getPathInfo());
+    }
+
+    @Test
+    void thePathInfoIsDecodedAsUtf8AndKeepsPlusSignsLikeTheWebScriptRuntime() throws IOException {
+        // "Україна" percent-encoded as UTF-8; in a path, unlike a query string, '+' is not a space.
+        String path = "/people/%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D0%B0+1";
+
+        BulkHttpServletRequest request = new BulkHttpServletRequest(bulkRequest, path, "GET", null);
+
+        assertEquals("/apix/v1/people/Україна+1", request.getPathInfo());
     }
 
     @Test

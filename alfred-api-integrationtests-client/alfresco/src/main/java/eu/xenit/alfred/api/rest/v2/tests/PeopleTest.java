@@ -84,7 +84,6 @@ public class PeopleTest extends RestV2BaseTest {
 
     @Test
     public void testContainerGroupsOnTheDocumentedUrl() throws IOException {
-        // The documented URL. The MVC mapping had an accidental space, so it returned 404 before the migration.
         JsonNode groups = RestCall.assertJson(RestCall.get(createAlfredApiUrl("/people/containergroups/admin")));
         List<String> names = new ArrayList<>();
         groups.forEach(group -> names.add(group.asText()));
@@ -93,7 +92,7 @@ public class PeopleTest extends RestV2BaseTest {
 
     @Test
     public void testSpecificRoutesWithoutTheirSuffixFallBackToTheNameRoute() throws IOException {
-        // "id" and "containergroups" on their own are treated as usernames, as before the migration.
+        // "id" and "containergroups" on their own are treated as usernames.
         RestCall.assertText(RestCall.get(createAlfredApiUrl("/people/id")),
                 HttpStatus.SC_NOT_FOUND, "User id does not exist");
         RestCall.assertText(RestCall.get(createAlfredApiUrl("/people/containergroups")),

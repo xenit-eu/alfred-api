@@ -27,7 +27,7 @@ public class SubgroupsPutWebScript extends AbstractWebScript {
 
     @Override
     public void execute(WebScriptRequest req, WebScriptResponse res) throws IOException {
-        // As before the migration, the body is bound (415/400) before the group is looked up (404).
+        // The body is bound (415/400) before the group is looked up (404).
         String name = GroupWebScriptSupport.groupName(req);
         SetSubgroupOptions options = JsonRequests.readBody(req, SetSubgroupOptions.class);
 

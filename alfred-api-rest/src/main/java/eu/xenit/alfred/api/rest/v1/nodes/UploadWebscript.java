@@ -8,6 +8,8 @@ import eu.xenit.alfred.api.node.INodeService;
 import eu.xenit.alfred.api.node.MetadataChanges;
 import eu.xenit.alfred.api.permissions.IPermissionService;
 import eu.xenit.alfred.api.rest.jackson.ObjectMapperFactory;
+import eu.xenit.alfred.api.rest.webscript.JsonResponses;
+import eu.xenit.alfred.api.rest.webscript.TextResponses;
 import java.io.IOException;
 import java.io.InputStream;
 import org.alfresco.model.ContentModel;
@@ -65,24 +67,23 @@ public class UploadWebscript extends AbstractWebScript {
             throw new IllegalStateException(message);
         }
 
-        res.setContentType("application/json");
+        NodeInfo nodeInfo;
         try {
-            final NodeInfo nodeInfo = uploadNode(fields);
-            res.setStatus(Status.STATUS_OK);
-            res.getWriter().write(objectMapper.writeValueAsString(nodeInfo));
+            nodeInfo = uploadNode(fields);
         } catch (IOException e) {
-            res.setStatus(Status.STATUS_INTERNAL_SERVER_ERROR);
-            res.getWriter().write(e.getMessage());
+            TextResponses.writeText(res, Status.STATUS_INTERNAL_SERVER_ERROR, String.valueOf(e.getMessage()));
+            return;
         } catch (AccessDeniedException e) {
             logger.debug("Not Authorized", e);
-            res.setStatus(Status.STATUS_FORBIDDEN);
-            res.getWriter().write("Not authorised to execute this operation");
+            NodeResponses.writeNotAuthorised(res);
+            return;
         } catch (FileExistsException e) {
             String message = "File already exists";
             logger.debug(message, e);
-            res.setStatus(Status.STATUS_BAD_REQUEST);
-            res.getWriter().write(message);
+            TextResponses.writeText(res, Status.STATUS_BAD_REQUEST, message);
+            return;
         }
+        JsonResponses.writeJson(res, nodeInfo);
     }
 
     public NodeInfo uploadNode(FormData.FormField[] fields) throws IOException {

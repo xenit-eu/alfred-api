@@ -22,7 +22,7 @@ class LogWebScriptTest {
 
     private static final String ORIGINAL_LOG_PATH_EXPRESSION = "$CATALINA_HOME/logs/catalina.out";
 
-    // These mirror Spring's @RequestParam(defaultValue = "200") int lines binding in the original MVC endpoint.
+    // These mirror Spring's @RequestParam(defaultValue = "200") int binding of the lines parameter.
 
     @Test
     void missingOrEmptyLinesUsesTheDefault() {

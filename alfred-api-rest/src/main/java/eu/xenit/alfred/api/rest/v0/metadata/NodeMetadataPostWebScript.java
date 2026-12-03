@@ -27,7 +27,7 @@ public class NodeMetadataPostWebScript extends AbstractWebScript {
 
     @Override
     public void execute(WebScriptRequest req, WebScriptResponse res) throws IOException {
-        // Same binding order as the MVC method: the nodeRef parameter, then the body.
+        // The nodeRef parameter is checked before the body.
         NodeRef nodeRef = MetadataRequests.nodeRef(req);
         MetadataChangesV0 changes = JsonRequests.readBody(req, MetadataChangesV0.class);
         JsonResponses.writeJson(res,

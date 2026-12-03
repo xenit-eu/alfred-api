@@ -11,9 +11,8 @@ import org.junit.Test;
 /**
  * GET /apix/v1/tmp/log is restricted to administrators.
  * <p>
- * Only access control is tested: the log file path inherited from the MVC implementation
- * ("$CATALINA_HOME/logs/catalina.out", which Spring does not resolve) does not exist in the test environment, so
- * administrator requests currently fail with HTTP 500, exactly as before the migration.
+ * Only access control is tested: the log file path ("$CATALINA_HOME/logs/catalina.out", which Spring does not
+ * resolve) does not exist in the test environment, so administrator requests currently fail with HTTP 500.
  */
 public class LogTest extends RestV1BaseTest {
 

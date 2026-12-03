@@ -57,7 +57,6 @@ public class CategoriesTest extends RestV1BaseTest {
         // On failure, include the body: Alfresco's error response carries the server-side exception message.
         assertEquals("Unexpected status, response body: " + new String(body, StandardCharsets.UTF_8),
                 200, httpResponse.getStatusLine().getStatusCode());
-        // Same headers as the original Alfresco MVC implementation: no charset parameter, explicit no-cache.
         Header contentType = httpResponse.getFirstHeader("Content-Type");
         assertNotNull("Response has no Content-Type header", contentType);
         assertEquals("application/json", contentType.getValue());

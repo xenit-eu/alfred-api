@@ -12,9 +12,6 @@ import org.springframework.stereotype.Component;
 
 /**
  * GET /apix/v2/people/containergroups/{name}: the names of the groups containing a user.
- * <p>
- * Served on the URL documented in Swagger. The MVC mapping had an accidental space
- * ("/v2/ people/containergroups/{name}"), so this URL returned 404 before the migration.
  */
 @Component("webscript.eu.xenit.alfred.api.rest.v2.people.containergroups.get")
 public class ContainerGroupsWebScript extends AbstractWebScript {

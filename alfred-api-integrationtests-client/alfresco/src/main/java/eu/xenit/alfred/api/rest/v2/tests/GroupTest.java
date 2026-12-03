@@ -391,7 +391,7 @@ public class GroupTest extends RestV2BaseTest {
 
         String putUrl = makeAlfrescoBaseurl(USERWITHOUTRIGHTS, USERWITHOUTRIGHTS)
                 + "/apix/v2/groups/" + groupIdentifier + "/people";
-        // Alfresco denies the change and rolls back; the API reports that as a 500, as before the migration.
+        // Alfresco denies the change and rolls back; the API reports that as a 500.
         Assert.assertEquals(HttpStatus.SC_INTERNAL_SERVER_ERROR, RestCall.put(putUrl, ContentType.APPLICATION_JSON,
                 String.format("{\"users\":[\"%s\"]}", userNames[1])).status());
 

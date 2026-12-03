@@ -5,12 +5,16 @@
 ### Added
 * [ALFREDAPI-586](https://xenitsupport.jira.com/browse/ALFREDAPI-586): Support Alfresco V25.3
 
+### Changed
+* [ALFREDAPI-590](https://xenitsupport.jira.com/browse/ALFREDAPI-590): Replaced the Alfresco MVC REST layer with native Alfresco Web Scripts, so Alfred API no longer depends on the
+  [Alfresco MVC framework](https://github.com/dgradecak/alfresco-mvc). Endpoint URLs and JSON formats are unchanged.
+  * **Upgrade note:** the Alfresco MVC JARs (`alfresco-mvc-rest`, `alfresco-mvc-aop`) are no longer needed and can be
+    removed from installations that only added them for Alfred API.
+  * Updated the Swagger specification to reflect the migrated endpoints and their error responses.
+
 ### Fixed
-* [ALFREDAPI-587](https://xenitsupport.jira.com/browse/ALFREDAPI-587): Remove non-existant Swagger endpoints from documentation.
-* [ALFREDAPI-590](https://xenitsupport.jira.com/browse/ALFREDAPI-590): Corrected error responses for node creation
-  without a type, node moves with a name clash, path and association requests for a missing node, and access-denied
-  v2 node creation. These now return appropriate 4xx status codes instead of 500. Unknown deeper v1 node paths now
-  return 404 instead of 401.
+* [ALFREDAPI-587](https://xenitsupport.jira.com/browse/ALFREDAPI-587): Remove non-existent Swagger endpoints from documentation.
+* [ALFREDAPI-590](https://xenitsupport.jira.com/browse/ALFREDAPI-590): Corrected error handling in the v1 and v2 node endpoints so invalid requests and node-related failures return appropriate HTTP status codes. Fixed UTF-8 handling for non-Latin node names in upload responses.
 
 
 ## 6.1.2 (2025-11-06)

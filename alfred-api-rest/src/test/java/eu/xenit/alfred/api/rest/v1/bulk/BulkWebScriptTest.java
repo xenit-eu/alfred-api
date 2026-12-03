@@ -36,7 +36,7 @@ class BulkWebScriptTest {
 
         assertEquals(200, result.getStatusCode());
         assertEquals("Україна", ((JsonNode) result.getBody()).get("name").asText());
-        // The response is decoded as UTF-8, which is also added to the reported Content-Type, as before.
+        // The response is decoded as UTF-8, which is also added to the reported Content-Type.
         assertEquals(Map.of("Content-Type", "application/json;charset=UTF-8", "Cache-Control", "no-cache",
                 "X-Test", "first"), result.getHeaders());
     }

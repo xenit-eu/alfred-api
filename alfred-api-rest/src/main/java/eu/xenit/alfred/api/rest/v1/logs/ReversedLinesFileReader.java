@@ -193,7 +193,7 @@ public class ReversedLinesFileReader implements Closeable {
         private FilePart(final long no, final int length, final byte[] leftOverOfLastFilePart) throws IOException {
             this.no = no;
             int dataLength = length + (leftOverOfLastFilePart != null ? leftOverOfLastFilePart.length : 0);
-            this.data = new byte[dataLength];
+            data = new byte[dataLength];
             final long off = (no - 1) * blockSize;
 
             // read data
@@ -208,8 +208,8 @@ public class ReversedLinesFileReader implements Closeable {
             if (leftOverOfLastFilePart != null) {
                 System.arraycopy(leftOverOfLastFilePart, 0, data, length, leftOverOfLastFilePart.length);
             }
-            this.currentLastBytePos = data.length - 1;
-            this.leftOver = null;
+            currentLastBytePos = data.length - 1;
+            leftOver = null;
         }
 
         /**

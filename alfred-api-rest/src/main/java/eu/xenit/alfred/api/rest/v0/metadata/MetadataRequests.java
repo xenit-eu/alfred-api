@@ -6,8 +6,7 @@ import org.springframework.extensions.webscripts.WebScriptException;
 import org.springframework.extensions.webscripts.WebScriptRequest;
 
 /**
- * Request handling specific to the v0 metadata web scripts, reproducing how Spring MVC bound
- * {@code @RequestParam NodeRef nodeRef} in the original implementation. Request bodies are read with
+ * Request handling specific to the v0 metadata web scripts. Request bodies are read with
  * {@link eu.xenit.alfred.api.rest.webscript.JsonRequests}.
  */
 final class MetadataRequests {
@@ -17,7 +16,7 @@ final class MetadataRequests {
 
     /**
      * The required {@code nodeRef} query parameter. A missing parameter is a 400; any value that is present (even
-     * empty or malformed) is passed on, so the service rejects it exactly as before.
+     * empty or malformed) is passed on, so the service rejects it.
      */
     static NodeRef nodeRef(WebScriptRequest req) {
         String value = req.getParameter("nodeRef");

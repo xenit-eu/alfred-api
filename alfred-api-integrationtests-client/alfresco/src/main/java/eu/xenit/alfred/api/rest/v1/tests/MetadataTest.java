@@ -5,9 +5,11 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import eu.xenit.alfred.api.data.NodeRef;
 import eu.xenit.alfred.api.rest.RestCall;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import org.alfresco.model.ContentModel;
 import org.alfresco.repo.node.archive.NodeArchiveService;
@@ -71,6 +73,18 @@ public class MetadataTest extends RestV1BaseTest {
 
         logger.debug(EntityUtils.toString(httpResponse.getEntity()));
         assertEquals(200, httpResponse.getStatusLine().getStatusCode());
+    }
+
+    @Test
+    public void testMetadataPostDecodesTheDeclaredRequestCharset() throws IOException {
+        NodeRef file = init().get(RestV1BaseTest.TESTFILE_NAME);
+        String title = "Café";
+        // The body is encoded as ISO-8859-1 and declared as such in the Content-Type header.
+        JsonNode metadata = RestCall.assertJson(RestCall.post(makeNodesUrl(file, "/metadata", "admin", "admin"),
+                ContentType.create("application/json", StandardCharsets.ISO_8859_1),
+                "{\"propertiesToSet\":{\"" + ContentModel.PROP_TITLE + "\":[\"" + title + "\"]}}"));
+
+        assertEquals(title, metadata.get("properties").get(ContentModel.PROP_TITLE.toString()).get(0).asText());
     }
 
     @Test
