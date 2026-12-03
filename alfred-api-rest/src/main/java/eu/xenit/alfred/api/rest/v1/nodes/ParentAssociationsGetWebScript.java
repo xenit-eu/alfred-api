@@ -25,6 +25,7 @@ public class ParentAssociationsGetWebScript extends AbstractWebScript {
     @Override
     public void execute(WebScriptRequest req, WebScriptResponse res) throws IOException {
         NodeRef nodeRef = WebScriptRequests.nodeRef(req);
-        NodeResponses.handleExceptions(res, () -> JsonResponses.writeJson(res, nodeService.getParentAssociations(nodeRef)));
+        NodeResponses.handleExceptions(res, nodeRef,
+                () -> JsonResponses.writeJson(res, nodeService.getParentAssociations(nodeRef)));
     }
 }

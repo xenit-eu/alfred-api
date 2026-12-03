@@ -1,7 +1,7 @@
 package eu.xenit.alfred.api.rest.v2.tests;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 
 import eu.xenit.alfred.api.data.NodeRef;
 import eu.xenit.alfred.api.rest.RestCall;
@@ -16,8 +16,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * POST /apix/v2/nodes. Unlike v1, it ignores aspects and has no exception handlers, so an access-denied failure is a
- * 500.
+ * POST /apix/v2/nodes. Unlike v1, it ignores aspects.
  */
 public class CreateNodeTest extends RestV2BaseTest {
 
@@ -48,13 +47,30 @@ public class CreateNodeTest extends RestV2BaseTest {
                 ContentModel.TYPE_CONTENT), "admin"), 404, "Parent does not exist");
         RestCall.assertText(create(String.format("{\"parent\":\"%s\",\"copyFrom\":\"%s\"}", folder, MISSING),
                 "admin"), 404, "CopyFrom does not exist");
-        assertEquals(500, create(String.format("{\"parent\":\"%s\",\"name\":\"noType\"}", folder), "admin").status());
+    }
 
+    @Test
+    public void testCreateWithoutTypeIsA400AndCreatesNothing() throws IOException {
+        NodeRef folder = nodes.get(RestV1BaseTest.TESTFOLDER_NAME);
+        RestCall.assertUtf8Text(create(String.format("{\"parent\":\"%s\",\"name\":\"noType\"}", folder), "admin"),
+                400, "Please provide parameter \"type\" when creating a new node");
+        assertNull(childByName(folder, "noType"));
+    }
+
+    @Test
+    public void testCreateWithoutPermissionIsA403AndCreatesNothing() throws IOException {
         NodeRef unreadableFolder = transactionHelper.doInTransaction(() -> new NodeRef(serviceRegistry.getNodeService()
                 .getPrimaryParent(c.alfresco(nodes.get(RestV1BaseTest.NOUSERRIGHTS_FILE_NAME))).getParentRef()
                 .toString()), true, true);
-        assertEquals(500, create(String.format("{\"parent\":\"%s\",\"name\":\"x\",\"type\":\"%s\"}",
-                unreadableFolder, ContentModel.TYPE_CONTENT), RestV1BaseTest.USERWITHOUTRIGHTS).status());
+        RestCall.assertUtf8Text(create(String.format("{\"parent\":\"%s\",\"name\":\"denied\",\"type\":\"%s\"}",
+                unreadableFolder, ContentModel.TYPE_CONTENT), RestV1BaseTest.USERWITHOUTRIGHTS), 403,
+                "Not authorised to execute this operation");
+        assertNull(childByName(unreadableFolder, "denied"));
+    }
+
+    private org.alfresco.service.cmr.repository.NodeRef childByName(NodeRef folder, String name) {
+        return transactionHelper.doInTransaction(() -> serviceRegistry.getNodeService()
+                .getChildByName(c.alfresco(folder), ContentModel.ASSOC_CONTAINS, name), true, true);
     }
 
     private RestCall.Result create(String request, String user) throws IOException {

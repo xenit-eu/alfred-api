@@ -7,6 +7,7 @@ import eu.xenit.alfred.api.rest.webscript.JsonRequests;
 import eu.xenit.alfred.api.rest.webscript.JsonResponses;
 import eu.xenit.alfred.api.rest.webscript.WebScriptRequests;
 import java.io.IOException;
+import org.alfresco.service.cmr.repository.DuplicateChildNodeNameException;
 import org.springframework.extensions.webscripts.AbstractWebScript;
 import org.springframework.extensions.webscripts.WebScriptRequest;
 import org.springframework.extensions.webscripts.WebScriptResponse;
@@ -33,6 +34,9 @@ public class ParentPutWebScript extends AbstractWebScript {
             try {
                 moved = nodeService.moveNode(nodeToMove, new NodeRef(location.getParent()));
             } catch (org.alfresco.service.cmr.model.FileExistsException e) {
+                throw new FileExistsException(nodeToMove, new NodeRef(e.getParentNodeRef().toString()), e.getName());
+            } catch (DuplicateChildNodeNameException e) {
+                // The move itself reports a name clash with this exception.
                 throw new FileExistsException(nodeToMove, new NodeRef(e.getParentNodeRef().toString()), e.getName());
             }
             JsonResponses.writeJson(res, moved);

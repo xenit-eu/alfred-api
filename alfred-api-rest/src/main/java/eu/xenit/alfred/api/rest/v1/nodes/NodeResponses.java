@@ -9,13 +9,14 @@ import java.io.IOException;
 import org.alfresco.error.AlfrescoRuntimeException;
 import org.alfresco.repo.security.permissions.AccessDeniedException;
 import org.alfresco.repo.transaction.RetryingTransactionHelper;
+import org.alfresco.service.cmr.repository.InvalidNodeRefException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.extensions.webscripts.Status;
 import org.springframework.extensions.webscripts.WebScriptResponse;
 
 /**
- * Error responses shared by the v1 node and comment web scripts.
+ * Error responses shared by node and comment web scripts.
  */
 public final class NodeResponses {
 
@@ -63,6 +64,23 @@ public final class NodeResponses {
             markRollbackOnly();
             TextResponses.writeText(res, Status.STATUS_BAD_REQUEST, message);
         }
+    }
+
+    /**
+     * Like {@link #handleExceptions(WebScriptResponse, Operation)}, and also answers an
+     * {@link InvalidNodeRefException} with the 404 of {@link #writeNotFound} for {@code nodeRef}.
+     */
+    public static void handleExceptions(WebScriptResponse res, NodeRef nodeRef, Operation operation)
+            throws IOException {
+        handleExceptions(res, () -> {
+            try {
+                operation.run();
+            } catch (InvalidNodeRefException e) {
+                logger.debug("Node does not exist: {}", nodeRef, e);
+                markRollbackOnly();
+                writeNotFound(res, nodeRef);
+            }
+        });
     }
 
     private static void markRollbackOnly() {

@@ -7,6 +7,10 @@
 
 ### Fixed
 * [ALFREDAPI-587](https://xenitsupport.jira.com/browse/ALFREDAPI-587): Remove non-existant Swagger endpoints from documentation.
+* [ALFREDAPI-590](https://xenitsupport.jira.com/browse/ALFREDAPI-590): Corrected error responses for node creation
+  without a type, node moves with a name clash, path and association requests for a missing node, and access-denied
+  v2 node creation. These now return appropriate 4xx status codes instead of 500. Unknown deeper v1 node paths now
+  return 404 instead of 401.
 
 
 ## 6.1.2 (2025-11-06)

@@ -22,6 +22,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import org.alfresco.repo.security.permissions.AccessDeniedException;
 import org.alfresco.repo.transaction.RetryingTransactionHelper;
 import org.alfresco.repo.transaction.RetryingTransactionHelper.RetryingTransactionCallback;
 import org.alfresco.service.ServiceRegistry;
@@ -106,6 +107,51 @@ class NodesV2WebScriptsTest {
         verify(res).setContentType("text/plain;charset=UTF-8");
         assertEquals("Parent does not exist", out.toString(StandardCharsets.UTF_8));
         verify(nodeService, never()).createNode(any(), any(), any());
+    }
+
+    @Test
+    void createNodeWithoutTypeOrCopySourceIs400AndCreatesNothing() throws IOException {
+        when(nodeService.exists(PARENT)).thenReturn(true);
+        WebScriptResponse res = response();
+
+        createWebScript().execute(jsonRequest("{\"parent\":\"" + PARENT + "\",\"name\":\"doc.txt\"}"), res);
+
+        verify(res).setStatus(400);
+        verify(res).setContentType("text/plain;charset=UTF-8");
+        assertEquals("Please provide parameter \"type\" when creating a new node", out.toString(StandardCharsets.UTF_8));
+        verify(nodeService, never()).createNode(any(), any(), any());
+        verify(nodeService, never()).copyNode(any(), any(), anyBoolean());
+    }
+
+    @Test
+    void createNodeWithoutPermissionIs403() throws IOException {
+        when(nodeService.exists(PARENT)).thenReturn(true);
+        when(nodeService.createNode(PARENT, "doc.txt", new QName("cm:content")))
+                .thenThrow(new AccessDeniedException("denied"));
+        WebScriptResponse res = response();
+
+        createWebScript().execute(jsonRequest(
+                "{\"parent\":\"" + PARENT + "\",\"name\":\"doc.txt\",\"type\":\"cm:content\"}"), res);
+
+        verify(res).setStatus(403);
+        verify(res).setContentType("text/plain;charset=UTF-8");
+        assertEquals("Not authorised to execute this operation", out.toString(StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void createdNodeTheCallerCannotReadIsAnEmpty200() throws IOException {
+        when(nodeService.exists(PARENT)).thenReturn(true);
+        when(nodeService.exists(NODE)).thenReturn(true);
+        when(permissionService.hasPermission(NODE, IPermissionService.READ)).thenReturn(false);
+        when(nodeService.createNode(PARENT, "doc.txt", new QName("cm:content"))).thenReturn(NODE);
+        WebScriptResponse res = response();
+
+        createWebScript().execute(jsonRequest(
+                "{\"parent\":\"" + PARENT + "\",\"name\":\"doc.txt\",\"type\":\"cm:content\"}"), res);
+
+        verify(res).setStatus(200);
+        verify(res, never()).setContentType(anyString());
+        assertEquals(0, out.size());
     }
 
     @SuppressWarnings("unchecked")

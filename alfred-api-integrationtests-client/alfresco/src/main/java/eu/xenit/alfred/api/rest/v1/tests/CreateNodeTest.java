@@ -1,6 +1,5 @@
 package eu.xenit.alfred.api.rest.v1.tests;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 
 import eu.xenit.alfred.api.data.NodeRef;
@@ -16,7 +15,6 @@ import org.apache.commons.httpclient.HttpStatus;
 import org.apache.http.entity.ContentType;
 import org.junit.After;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 
 public class CreateNodeTest extends NodesBaseTest {
@@ -54,19 +52,6 @@ public class CreateNodeTest extends NodesBaseTest {
         NodeRef newRef = transactionService.getRetryingTransactionHelper()
                 .doInTransaction(() -> {
                     return doPostNodes(createNodeOptions, HttpStatus.SC_OK, null, null);
-                }, false, true);
-        checkCreatedNode(newRef, createNodeOptions);
-    }
-
-    @Ignore
-    public void testCreateFileWithNoType() {
-        String name = "noType";
-        CreateNodeOptions createNodeOptions = getCreateNodeOptions(parentTestFolder, name,
-                null, null, null);
-        //TODO : Should return SC_BAD_REQUEST
-        NodeRef newRef = transactionService.getRetryingTransactionHelper()
-                .doInTransaction(() -> {
-                    return doPostNodes(createNodeOptions, HttpStatus.SC_INTERNAL_SERVER_ERROR, null, null);
                 }, false, true);
         checkCreatedNode(newRef, createNodeOptions);
     }
@@ -124,12 +109,12 @@ public class CreateNodeTest extends NodesBaseTest {
     }
 
     @Test
-    public void testCreateWithoutTypeIsA500AndCreatesNothing() throws IOException {
-        String name = "noTypeRegression";
-        RestCall.Result result = RestCall.post(getSimpleNodesUrl(), ContentType.APPLICATION_JSON,
-                String.format("{\"parent\":\"%s\",\"name\":\"%s\"}", parentTestFolder, name));
+    public void testCreateWithoutTypeIsA400AndCreatesNothing() throws IOException {
+        String name = "noType";
+        RestCall.assertUtf8Text(RestCall.post(getSimpleNodesUrl(), ContentType.APPLICATION_JSON,
+                String.format("{\"parent\":\"%s\",\"name\":\"%s\"}", parentTestFolder, name)), 400,
+                "Please provide parameter \"type\" when creating a new node");
 
-        assertEquals(500, result.status());
         assertNull(transactionHelper.doInTransaction(() -> serviceRegistry.getNodeService()
                 .getChildByName(c.alfresco(parentTestFolder), ContentModel.ASSOC_CONTAINS, name), true, true));
     }

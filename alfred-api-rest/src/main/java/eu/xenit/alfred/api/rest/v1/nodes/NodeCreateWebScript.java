@@ -9,10 +9,12 @@ import eu.xenit.alfred.api.node.MetadataChanges;
 import eu.xenit.alfred.api.permissions.IPermissionService;
 import eu.xenit.alfred.api.rest.webscript.JsonRequests;
 import eu.xenit.alfred.api.rest.webscript.JsonResponses;
+import eu.xenit.alfred.api.rest.webscript.TextResponses;
 import java.io.IOException;
 import org.alfresco.service.ServiceRegistry;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.extensions.webscripts.AbstractWebScript;
+import org.springframework.extensions.webscripts.Status;
 import org.springframework.extensions.webscripts.WebScriptRequest;
 import org.springframework.extensions.webscripts.WebScriptResponse;
 import org.springframework.stereotype.Component;
@@ -23,6 +25,8 @@ import org.springframework.stereotype.Component;
  */
 @Component("webscript.eu.xenit.alfred.api.rest.v1.nodes.nodes.post")
 public class NodeCreateWebScript extends AbstractWebScript {
+
+    private static final String MISSING_TYPE = "Please provide parameter \"type\" when creating a new node";
 
     private final INodeService nodeService;
     private final IPermissionService permissionService;
@@ -40,6 +44,10 @@ public class NodeCreateWebScript extends AbstractWebScript {
     @Override
     public void execute(WebScriptRequest req, WebScriptResponse res) throws IOException {
         CreateNodeOptions options = JsonRequests.readBody(req, CreateNodeOptions.class);
+        if (options.getType() == null && options.getCopyFrom() == null) {
+            TextResponses.writeText(res, Status.STATUS_BAD_REQUEST, MISSING_TYPE);
+            return;
+        }
         NodeResponses.handleExceptions(res, () -> {
             NodeRef created;
             try {

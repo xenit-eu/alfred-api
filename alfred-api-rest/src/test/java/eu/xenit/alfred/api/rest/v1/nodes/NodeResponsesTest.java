@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import org.alfresco.repo.security.permissions.AccessDeniedException;
 import org.alfresco.repo.transaction.RetryingTransactionHelper;
+import org.alfresco.service.cmr.repository.InvalidNodeRefException;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 import org.springframework.extensions.webscripts.WebScriptResponse;
@@ -86,6 +87,47 @@ class NodeResponsesTest {
         });
 
         verify(res).setStatus(403);
+    }
+
+    @Test
+    void theNodeRefOverloadAnswersAMissingNodeWithA404() throws Exception {
+        WebScriptResponse res = response();
+        NodeRef nodeRef = new NodeRef("workspace://SpacesStore/00000000-0000-0000-0000-000000000000");
+
+        try (MockedStatic<RetryingTransactionHelper> helper = mockStatic(RetryingTransactionHelper.class)) {
+            helper.when(RetryingTransactionHelper::getActiveUserTransaction).thenReturn(transaction);
+            NodeResponses.handleExceptions(res, nodeRef, () -> {
+                throw new InvalidNodeRefException("Node does not exist", null);
+            });
+        }
+
+        verify(transaction).setRollbackOnly();
+        verify(res).setStatus(404);
+        verify(res).setContentType("text/plain;charset=UTF-8");
+        assertEquals("Node Not Found: " + nodeRef, out.toString(StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void theNodeRefOverloadStillAnswersAccessDeniedWithA403() throws IOException {
+        WebScriptResponse res = response();
+
+        NodeResponses.handleExceptions(res, new NodeRef("workspace://SpacesStore/node"), () -> {
+            throw new AccessDeniedException("denied");
+        });
+
+        verify(res).setStatus(403);
+        assertEquals("Not authorised to execute this operation", out.toString(StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void theHandlerWithoutANodeRefLetsAMissingNodePropagate() {
+        WebScriptResponse res = mock(WebScriptResponse.class);
+
+        assertThrows(InvalidNodeRefException.class, () -> NodeResponses.handleExceptions(res, () -> {
+            throw new InvalidNodeRefException("Node does not exist", null);
+        }));
+
+        verifyNoInteractions(res);
     }
 
     @Test

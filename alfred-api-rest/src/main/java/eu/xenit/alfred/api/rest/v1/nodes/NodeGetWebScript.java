@@ -13,6 +13,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.extensions.webscripts.AbstractWebScript;
 import org.springframework.extensions.webscripts.Status;
+import org.springframework.extensions.webscripts.WebScriptException;
 import org.springframework.extensions.webscripts.WebScriptRequest;
 import org.springframework.extensions.webscripts.WebScriptResponse;
 import org.springframework.stereotype.Component;
@@ -21,7 +22,7 @@ import org.springframework.stereotype.Component;
  * GET /apix/v1/nodes/{space}/{store}/{guid}: the info of a node.
  * <p>
  * A missing or unreadable node is a 401, as the read permission check fails for both; a node that disappears while
- * its info is gathered is a 404.
+ * its info is gathered is a 404, as is an unknown deeper path.
  */
 @Component("webscript.eu.xenit.alfred.api.rest.v1.nodes.node.get")
 public class NodeGetWebScript extends AbstractWebScript {
@@ -41,6 +42,10 @@ public class NodeGetWebScript extends AbstractWebScript {
 
     @Override
     public void execute(WebScriptRequest req, WebScriptResponse res) throws IOException {
+        // URI variables may span '/', so this route also receives unknown deeper paths, such as .../{guid}/unknown.
+        if (WebScriptRequests.templateVar(req, "guid").contains("/")) {
+            throw new WebScriptException(Status.STATUS_NOT_FOUND, "Unknown resource: " + req.getServicePath());
+        }
         NodeRef nodeRef = WebScriptRequests.nodeRef(req);
         NodeResponses.handleExceptions(res, () -> {
             try {

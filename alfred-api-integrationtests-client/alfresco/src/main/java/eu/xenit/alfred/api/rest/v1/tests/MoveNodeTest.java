@@ -3,6 +3,7 @@ package eu.xenit.alfred.api.rest.v1.tests;
 import static org.junit.Assert.assertEquals;
 
 import eu.xenit.alfred.api.data.NodeRef;
+import eu.xenit.alfred.api.exceptions.FileExistsException;
 import eu.xenit.alfred.api.node.ChildParentAssociation;
 import eu.xenit.alfred.api.node.INodeService;
 import eu.xenit.alfred.api.rest.RestCall;
@@ -113,7 +114,7 @@ public class MoveNodeTest extends RestV1BaseTest {
     }
 
     @Test
-    public void testMoveToAFolderWithTheSameNameIsA500() throws IOException {
+    public void testMoveToAFolderWithTheSameNameIsA400() throws IOException {
         HashMap<String, NodeRef> nodes = init();
         NodeRef file = nodes.get(RestV1BaseTest.TESTFILE_NAME);
         NodeRef originalFolder = nodeService.getParentAssociations(file).get(0).getTarget();
@@ -122,9 +123,10 @@ public class MoveNodeTest extends RestV1BaseTest {
         transactionHelper.doInTransaction(() -> createTestNode(c.alfresco(otherFolder), RestV1BaseTest.TESTFILE_NAME,
                 ContentModel.TYPE_CONTENT), false, true);
 
-        // Legacy: the name clash is not reported as the 400 of the "file exists" handler.
-        assertEquals(500, RestCall.put(makeNodesUrl(file, "/parent", "admin", "admin"), ContentType.APPLICATION_JSON,
-                "{\"parent\":\"" + otherFolder + "\"}").status());
+        RestCall.assertUtf8Text(RestCall.put(makeNodesUrl(file, "/parent", "admin", "admin"),
+                ContentType.APPLICATION_JSON, "{\"parent\":\"" + otherFolder + "\"}"), 400,
+                "A file with name '" + RestV1BaseTest.TESTFILE_NAME + "' already exists at " + otherFolder
+                        + "\nThe source node is " + file + "\n" + FileExistsException.class.getName());
         assertEquals(originalFolder, nodeService.getParentAssociations(file).get(0).getTarget());
     }
 

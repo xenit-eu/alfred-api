@@ -25,6 +25,7 @@ public class PathGetWebScript extends AbstractWebScript {
     @Override
     public void execute(WebScriptRequest req, WebScriptResponse res) throws IOException {
         NodeRef nodeRef = WebScriptRequests.nodeRef(req);
-        NodeResponses.handleExceptions(res, () -> JsonResponses.writeJson(res, fileFolderService.getPath(nodeRef)));
+        NodeResponses.handleExceptions(res, nodeRef,
+                () -> JsonResponses.writeJson(res, fileFolderService.getPath(nodeRef)));
     }
 }

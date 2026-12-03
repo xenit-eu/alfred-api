@@ -4,5 +4,5 @@
     <url>/apix/v1/nodes/nodeInfo</url>
     <authentication>user</authentication>
     <format default="json">argument</format>
-    <transaction>required</transaction>
+    <transaction allow="readonly">required</transaction>
 </webscript>

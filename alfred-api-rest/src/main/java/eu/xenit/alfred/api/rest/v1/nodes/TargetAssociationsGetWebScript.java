@@ -25,6 +25,7 @@ public class TargetAssociationsGetWebScript extends AbstractWebScript {
     @Override
     public void execute(WebScriptRequest req, WebScriptResponse res) throws IOException {
         NodeRef nodeRef = WebScriptRequests.nodeRef(req);
-        NodeResponses.handleExceptions(res, () -> JsonResponses.writeJson(res, nodeService.getTargetAssociations(nodeRef)));
+        NodeResponses.handleExceptions(res, nodeRef,
+                () -> JsonResponses.writeJson(res, nodeService.getTargetAssociations(nodeRef)));
     }
 }

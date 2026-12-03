@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import eu.xenit.alfred.api.data.NodeRef;
 import eu.xenit.alfred.api.rest.RestCall;
 import java.io.IOException;
@@ -17,9 +18,9 @@ import org.junit.Before;
 import org.junit.Test;
 
 /**
- * The v1 node read routes for a node that does not exist and for a node the caller may not read. Several of these
- * responses are legacy behaviour (a 401 for a missing node, a 500 for a missing node's path); they are recorded here so
- * that the native implementation keeps them until a change is agreed.
+ * The v1 node read routes for a node that does not exist and for a node the caller may not read. Some of these
+ * responses are legacy behaviour (such as a 401 for a missing node); they are recorded here so that the native
+ * implementation keeps them until a change is agreed.
  */
 public class NodeReadsTest extends RestV1BaseTest {
 
@@ -39,8 +40,10 @@ public class NodeReadsTest extends RestV1BaseTest {
         RestCall.assertEmpty(get(MISSING, "/metadata"), 404);
         RestCall.assertUtf8Text(get(MISSING, "/ancestors"), 404,
                 "node with node reference " + MISSING + " does not exist");
-        assertEquals(500, get(MISSING, "/path").status());
-        assertEquals(500, get(MISSING, "/associations").status());
+        for (String route : List.of("/path", "/associations", "/associations/parents", "/associations/children",
+                "/associations/targets")) {
+            RestCall.assertUtf8Text(get(MISSING, route), 404, "Node Not Found: " + MISSING);
+        }
         assertFalse(RestCall.assertJson(get(MISSING, "/exists")).asBoolean());
         assertEquals("DENY", RestCall.assertJson(get(MISSING, "/permissions")).get("Read").asText());
         JsonNode acl = RestCall.assertJson(get(MISSING, "/acl"));
@@ -83,10 +86,20 @@ public class NodeReadsTest extends RestV1BaseTest {
     }
 
     @Test
-    public void testGenericNodeRouteTakesExtraPathSegmentsIntoTheGuid() throws IOException {
+    public void testUnknownDeeperPathIsA404() throws IOException {
         NodeRef file = init().get(TESTFILE_NAME);
-        // URI template variables can span '/', so the node route matches with the guid "<guid>/bogus".
-        RestCall.assertUtf8Text(get(file, "/bogus"), 401, "Insufficient permissions for node " + file + "/bogus");
+        for (String route : List.of("/bogus", "/metadata/bogus")) {
+            RestCall.Result result = get(file, route);
+            assertEquals(404, result.status());
+            // The web script framework's error response.
+            assertTrue(result.contentType(), result.contentType().startsWith("application/json"));
+            JsonNode error = new ObjectMapper().readTree(result.body());
+            assertEquals(404, error.get("status").get("code").asInt());
+            assertTrue(error.get("message").asText(), error.get("message").asText().contains("Unknown resource"));
+        }
+        // The node itself and its known sub-routes are unaffected.
+        RestCall.assertJson(get(file, ""));
+        RestCall.assertJson(get(file, "/metadata"));
     }
 
     private RestCall.Result get(NodeRef node, String route) throws IOException {
